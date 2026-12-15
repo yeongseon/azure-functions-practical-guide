@@ -177,7 +177,7 @@ Expected output:
 
 ```bash
 az monitor app-insights component show --app "$APPINSIGHTS_NAME" --resource-group "$RG" --output json
-az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING']" --output json
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].{name:name, slotSetting:slotSetting}" --output json
 ```
 
 | CLI element | Explanation |
@@ -185,7 +185,10 @@ az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG"
 | Command(s) | `az monitor app-insights component show`, `az functionapp config appsettings list` |
 | Key flags | `--app`, `--resource-group`, `--output`, `--name`, `--query` |
 | Variables | `$APPINSIGHTS_NAME`, `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI confirms the Application Insights component, and the `appsettings list` projection returns only the setting name and slot-setting flag for `APPLICATIONINSIGHTS_CONNECTION_STRING` — never its value — for safe shareable diagnostics. |
+
+!!! note "Connection string value"
+    To inspect the actual connection-string value locally, see the local-only handling guidance in [03 - Configuration](03-configuration.md#verification).
 
 
 Expected output:
