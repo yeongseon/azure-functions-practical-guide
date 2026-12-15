@@ -184,7 +184,7 @@ AzureWebJobs.QueueProcessor.Disabled
 | Signal | Interpretation | Action |
 |---|---|---|
 | `IsDisabled = true` | Function explicitly disabled | Remove disable setting and restart |
-| `AzureWebJobs.<FunctionName>.Disabled` key present | App setting disabling function | Delete the app setting |
+| `AzureWebJobs.<FunctionName>.Disabled` key present | A disable override exists, but this name-only check does not show whether its value is true or false | Use function list IsDisabled to determine current state; inspect or delete the setting only if needed |
 | All functions enabled | Cause is not disable state | Continue to Step 3 |
 
 ## 3) Check trigger listener health
