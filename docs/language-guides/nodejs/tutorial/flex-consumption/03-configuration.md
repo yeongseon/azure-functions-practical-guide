@@ -63,14 +63,14 @@ You will configure runtime and host settings for a Flex Consumption Function App
 ```mermaid
 flowchart TD
     accTitle: Node.js Flex Consumption FC1 app-setting configuration
-    accDescr: Azure CLI updates app settings on the Flex Consumption FC1 app. Node.js arguments are shown separately from the platform-managed FUNCTIONS_EXTENSION_VERSION setting.
+    accDescr: Azure CLI updates app settings on the Flex Consumption FC1 app. Node.js worker arguments are configured through an app setting; runtime-stack selection is not an app setting on Flex.
     CLI["Azure CLI"] -->|"appsettings set"| FA[Function App\nFlex Consumption FC1]
-    FA -->|reads| SETTINGS["App settings<br/>languageWorkers__node__arguments<br/>FUNCTIONS_EXTENSION_VERSION<br/>(platform-managed on Flex)"]
+    FA -->|reads| SETTINGS["App settings<br/>languageWorkers__node__arguments"]
 
     style FA fill:#0078d4,color:#fff
 ```
 
-**Reading key:** On Flex Consumption, `FUNCTIONS_EXTENSION_VERSION` is platform-managed and should not be set manually; language/runtime-stack selection uses `functionAppConfig.runtime`. The setting name is retained here to distinguish it from the Node.js argument setting, not to endorse manually setting it in Step 2. Size any heap-limit example to the selected instance's memory.
+**Reading key:** On Flex Consumption, language and runtime-stack selection use `properties.functionAppConfig.runtime`. This tutorial configures only the Node.js worker arguments app setting; size the heap-limit example to the selected instance's memory.
 
 <!-- diagram-id: what-you-ll-build-2 -->
 ```mermaid
@@ -97,7 +97,6 @@ az functionapp config appsettings set \
   --name "$APP_NAME" \
   --resource-group "$RG" \
   --settings \
-    "FUNCTIONS_EXTENSION_VERSION=~4" \
     "languageWorkers__node__arguments=--max-old-space-size=4096"
 ```
 
