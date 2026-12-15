@@ -63,14 +63,14 @@ You will configure runtime and host settings for a Flex Consumption Function App
 ```mermaid
 flowchart TD
     accTitle: Node.js Flex Consumption FC1 app-setting configuration
-    accDescr: Azure CLI updates app settings on the Flex Consumption FC1 app. Node.js arguments are shown separately from the platform-managed FUNCTIONS_EXTENSION_VERSION setting.
+    accDescr: Azure CLI updates app settings on the Flex Consumption FC1 app. Node.js worker arguments are configured through an app setting; runtime-stack selection is not an app setting on Flex.
     CLI["Azure CLI"] -->|"appsettings set"| FA[Function App\nFlex Consumption FC1]
-    FA -->|reads| SETTINGS["App settings<br/>languageWorkers__node__arguments<br/>FUNCTIONS_EXTENSION_VERSION<br/>(platform-managed on Flex)"]
+    FA -->|reads| SETTINGS["App settings<br/>languageWorkers__node__arguments"]
 
     style FA fill:#0078d4,color:#fff
 ```
 
-**Reading key:** On Flex Consumption, `FUNCTIONS_EXTENSION_VERSION` is platform-managed and should not be set manually; language/runtime-stack selection uses `functionAppConfig.runtime`. The setting name is retained here to distinguish it from the Node.js argument setting, not to endorse manually setting it in Step 2. Size any heap-limit example to the selected instance's memory.
+**Reading key:** On Flex Consumption, language and runtime-stack selection use `properties.functionAppConfig.runtime`. This tutorial configures only the Node.js worker arguments app setting; size the heap-limit example to the selected instance's memory.
 
 <!-- diagram-id: what-you-ll-build-2 -->
 ```mermaid
@@ -97,7 +97,6 @@ az functionapp config appsettings set \
   --name "$APP_NAME" \
   --resource-group "$RG" \
   --settings \
-    "FUNCTIONS_EXTENSION_VERSION=~4" \
     "languageWorkers__node__arguments=--max-old-space-size=4096"
 ```
 
@@ -139,16 +138,19 @@ Update `host.json` with the timeout. Flex Consumption supports unlimited timeout
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI returns name and slot-setting pairs only; confirm the expected setting names are present before continuing. |
 
+!!! note "Share names, not values"
+    `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='languageWorkers__node__arguments'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`).
 
 ### Step 5 - Review Flex Consumption-specific notes
 
@@ -158,15 +160,14 @@ az functionapp config appsettings list \
 
 ## Verification
 
-The `appsettings list` command should show at least these settings:
+The projected `appsettings list` command should show at least these names:
 
 ```text
-Name                                   Value
--------------------------------------  --------------------------------
-FUNCTIONS_EXTENSION_VERSION            ~4
-languageWorkers__node__arguments       --max-old-space-size=4096
-AzureWebJobsStorage                    DefaultEndpointsProtocol=https;...
-APPLICATIONINSIGHTS_CONNECTION_STRING  InstrumentationKey=...
+Name                                    SlotSetting
+---------------------------------------  -------------
+languageWorkers__node__arguments         False
+AzureWebJobsStorage                      False
+APPLICATIONINSIGHTS_CONNECTION_STRING    False
 ```
 
 !!! note "No `FUNCTIONS_WORKER_RUNTIME` in the list"

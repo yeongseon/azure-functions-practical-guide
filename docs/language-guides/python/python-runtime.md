@@ -16,6 +16,8 @@ content_sources:
       url: https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-technologies
     - type: mslearn-adapted
       url: https://learn.microsoft.com/en-us/azure/azure-functions/python-build-options
+    - type: mslearn-adapted
+      url: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies
   diagrams:
     - id: python-runtime
       type: flowchart
@@ -356,7 +358,7 @@ az functionapp config appsettings set \
 If your function app uses large packages (ML libraries like `scikit-learn`, `tensorflow`, `pandas`), consider:
 
 1. **Remote build** — recommended when available; if dependency installation exceeds build limits, use a matching Linux prebuild as described in [build-mode guidance](#build-mode-and-version-availability)
-2. **Custom Docker image** — for OS-level dependencies or very large dependency trees, consider Linux Premium or Dedicated; Flex does not support custom containers
+2. **Custom Docker image** — for OS-level dependencies or very large dependency trees, consider Linux Premium or Dedicated, which support a complete custom Function App container image. Flex Consumption doesn't support that complete-image model; it offers a worker-only Linux `amd64` container image for OS-level dependencies in preview for Python 3.13-3.15. See [deployment model comparison](../../platform/hosting.md#deployment-model-code-package-ga-vs-worker-only-container-preview) and [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
 3. **Lazy imports** — import heavy packages inside function bodies to reduce cold start
 
 ## See Also
@@ -374,3 +376,4 @@ If your function app uses large packages (ML libraries like `scikit-learn`, `ten
 - [Flex configuration and regional runtime availability (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to)
 - [Python v2 Programming Model (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python)
 - [Azure Functions Overview (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview)
+- [Use OS-level dependencies via containers with Azure Functions Flex Consumption (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies)

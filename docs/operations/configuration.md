@@ -133,30 +133,33 @@ az functionapp config appsettings set \
 | `--name <app-name>` | Specifies the function app name |
 | `--settings` | Space-separated list of key=value pairs to set |
 
-List values (redact secrets before sharing):
+List values (names and slot-setting flags only; never values):
 ```bash
 az functionapp config appsettings list \
     --resource-group <resource-group> \
     --name <app-name> \
-    --query "[].{name:name,value:value}" \
+    --query "[].{name:name,slotSetting:slotSetting}" \
     --output table
 ```
 
 | Command/Parameter | Purpose |
 |-------------------|---------|
 | `az functionapp config appsettings list` | Lists all application settings |
-| `--query` | JMESPath query to filter and format the settings |
+| `--query` | Projects only setting names and slot-setting flags; excludes values so connection strings and keys never appear in shareable output |
 | `--output table` | Formats the output as a table |
 
 Example output (Premium/Dedicated local-package workflow only; Linux Consumption uses a URL and Flex omits the package setting—see the [package matrix](deployment.md#package-configuration-by-plan-and-os)):
 ```text
-Name                                         Value
--------------------------------------------  ----------------------------------------------
-FUNCTIONS_WORKER_RUNTIME                     python
-WEBSITE_RUN_FROM_PACKAGE                     1
-APPLICATIONINSIGHTS_CONNECTION_STRING        InstrumentationKey=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-MySecretSetting                              @Microsoft.KeyVault(SecretUri=https://kv-prod.vault.azure.net/secrets/db-password/)
+Name                                         SlotSetting
+-------------------------------------------  -----------
+FUNCTIONS_WORKER_RUNTIME                     False
+WEBSITE_RUN_FROM_PACKAGE                     False
+APPLICATIONINSIGHTS_CONNECTION_STRING        False
+MySecretSetting                              False
 ```
+
+!!! note "Inspecting an actual setting value"
+    `WEBSITE_RUN_FROM_PACKAGE`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, and `MySecretSetting` can hold a package URL, an instrumentation connection string, or a Key Vault reference. For a single known-safe value use `--query "[?name=='FUNCTIONS_WORKER_RUNTIME'].value" --output tsv`; for a secret-capable name, fetch it locally instead: `umask 077 && az functionapp config appsettings list --resource-group <resource-group> --name <app-name> --query "[?name=='<SETTING_NAME>'].value | [0]" --output tsv > "/absolute/path/outside/the/repo/setting-name.value"`, then delete the file after use and never paste the raw value into tickets or chat.
 ### `host.json` essentials
 `host.json` controls host-level behavior such as logging, sampling, and extension configuration.
 ```json
@@ -353,14 +356,21 @@ Run these checks after every change:
 az functionapp config appsettings list \
     --resource-group <resource-group> \
     --name <app-name> \
-    --query "[?name=='FUNCTIONS_WORKER_RUNTIME' || name=='WEBSITE_RUN_FROM_PACKAGE' || starts_with(name, 'AzureFunctionsJobHost__')].{name:name,value:value}" \
+    --query "[?name=='FUNCTIONS_WORKER_RUNTIME' || starts_with(name, 'AzureFunctionsJobHost__')].{name:name,value:value}" \
     --output table
+
+# WEBSITE_RUN_FROM_PACKAGE can hold a SAS URL (Linux Consumption): confirm presence only, never its value
+az functionapp config appsettings list \
+    --resource-group <resource-group> \
+    --name <app-name> \
+    --query "[?name=='WEBSITE_RUN_FROM_PACKAGE'].name" \
+    --output tsv
 ```
 
 | Command/Parameter | Purpose |
 |-------------------|---------|
 | `az functionapp config appsettings list` | Retrieves current application settings |
-| `--query` | Filters for core worker runtime and host-level override settings |
+| `--query` | Filters for core worker runtime and host-level override settings by value; checks `WEBSITE_RUN_FROM_PACKAGE` by name only, since its value can be a package SAS URL |
 
 ```bash
 az functionapp identity show \

@@ -478,11 +478,11 @@ az functionapp create --name "$APP_NAME" --resource-group "$RG" --consumption-pl
 | Expected result | Azure CLI returns provisioning details; confirm the resource name and successful provisioning state before continuing. |
 
 
-If you need to verify the configured connection string, query it from Azure instead of using placeholders:
+If you need to verify the configured connection string matches what Azure set, compare without printing it:
 
 ```bash
 APPLICATIONINSIGHTS_CONNECTION_STRING="$(az monitor app-insights component show --app "$APPINSIGHTS_NAME" --resource-group "$RG" --query connectionString --output tsv)"
-az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].value" --output tsv | head -c 50
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "length([?name=='APPLICATIONINSIGHTS_CONNECTION_STRING' && value=='$APPLICATIONINSIGHTS_CONNECTION_STRING'])" --output tsv
 ```
 
 | CLI element | Explanation |
@@ -490,7 +490,7 @@ az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG"
 | Command(s) | `az monitor app-insights component show`, `az functionapp config appsettings list` |
 | Key flags | `--app`, `--resource-group`, `--query`, `--output`, `--name` |
 | Variables | `$APPINSIGHTS_NAME`, `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | `1` if the app setting's value matches the connection string fetched above, `0` otherwise; the connection string itself is never printed. |
 
 
 ### Step 2: Deploy baseline code and verify discovery
