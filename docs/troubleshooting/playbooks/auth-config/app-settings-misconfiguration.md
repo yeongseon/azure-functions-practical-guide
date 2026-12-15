@@ -252,8 +252,14 @@ flowchart TD
 - Application Insights -> Logs: inspect host startup, indexing, and configuration error traces.
 
 ### Quick CLI checks
+
+Shareable baseline (names and slot-stickiness only; never a connection string, key,
+or token) plus the non-secret runtime values worth checking directly (never do this
+for a connection-string- or key-bearing name):
+
 ```bash
-az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --output table
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[].{name:name, slotSetting:slotSetting}" --output table
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?name=='FUNCTIONS_WORKER_RUNTIME' || name=='FUNCTIONS_EXTENSION_VERSION'].{name:name, value:value}" --output table
 az functionapp config show --name "$APP_NAME" --resource-group "$RG" --output json
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "traces | where timestamp > ago(30m) | where cloud_RoleName =~ '$APP_NAME' | where message has_any ('Host started','Host initialization','WorkerConfig','FUNCTIONS_WORKER_RUNTIME','AzureWebJobsStorage','KeyVault','Error indexing method') | project timestamp, severityLevel, message | order by timestamp desc" --output table
 ```
@@ -261,22 +267,39 @@ az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "tr
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list`, `az functionapp config show`, `az monitor log-analytics query` |
-| Key flags | `--name`, `--resource-group`, `--output`, `--workspace`, `--analytics-query` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output`, `--workspace`, `--analytics-query` |
 | Variables | `$APP_NAME`, `$RG`, `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads current app settings and config without changing them; the baseline list confirms every required key is present, and the runtime/version filter confirms their non-secret values, without ever printing `AzureWebJobsStorage`, `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING`, or a Key Vault-referenced setting's value. |
 
+!!! warning "Diagnosing a storage account name mismatch"
+    Confirming whether `AzureWebJobsStorage` or `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING`
+    points at the wrong storage account requires reading the connection string's
+    account-name component, not just its presence. Run the unfiltered single-value
+    read (`--query "[?name=='AzureWebJobsStorage'].value"`) locally only, write the
+    output to a path outside the repository with `umask 077`, redact the key before
+    sharing a diagnosis, never paste the full value into tickets or chat, and
+    delete the file after use.
 
 ### Example output
 ```text
-Name                                      Value
-----------------------------------------  ------------------------------------------------------------------------------------------------
-FUNCTIONS_WORKER_RUNTIME                  node
-FUNCTIONS_EXTENSION_VERSION               ~4
-AzureWebJobsStorage                       DefaultEndpointsProtocol=https;AccountName=stwrongprod;AccountKey=***;EndpointSuffix=core.windows.net
-WEBSITE_CONTENTAZUREFILECONNECTIONSTRING  DefaultEndpointsProtocol=https;AccountName=stwrongprod;AccountKey=***;EndpointSuffix=core.windows.net
-WEBSITE_CONTENTSHARE                      func-prod-content
-QueueConnection                           @Microsoft.KeyVault(SecretUri=https://kv-func-prod.vault.azure.net/secrets/queue-conn)
+Name                                       SlotSetting
+-----------------------------------------  -------------
+FUNCTIONS_WORKER_RUNTIME                   False
+FUNCTIONS_EXTENSION_VERSION                False
+AzureWebJobsStorage                        False
+WEBSITE_CONTENTAZUREFILECONNECTIONSTRING   False
+WEBSITE_CONTENTSHARE                       False
+QueueConnection                            False
+```
 
+```text
+Name                          Value
+-----------------------------  -----
+FUNCTIONS_WORKER_RUNTIME       node
+FUNCTIONS_EXTENSION_VERSION    ~4
+```
+
+```text
 timestamp                    severityLevel  message
 ---------------------------  -------------  --------------------------------------------------------------------------------------------
 2026-04-05T02:44:00.000000Z  3              The listener for function 'Functions.QueueProcessor' was unable to start.
@@ -291,7 +314,7 @@ timestamp                    severityLevel  message
 
 | Source | Query/Command | Purpose |
 |---|---|---|
-| Current app settings snapshot | `az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --output json` | Capture exact key/value state at incident time |
+| Current app settings snapshot | `az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --output json` | Capture exact key/value state at incident time (local-only, see handling note above; do not use this unfiltered form for shared diagnostics) |
 | Function app site config | `az functionapp config show --name "$APP_NAME" --resource-group "$RG" --output json` | Identify runtime and plan-related config mismatch |
 | Startup and indexing traces | `traces` query for startup/indexing/config keywords | Prove host startup and discovery outcomes |
 | Host listener errors | `FunctionAppLogs` query for listener start failures | Confirm trigger-level impact from config issue |

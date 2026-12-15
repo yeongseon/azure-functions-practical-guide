@@ -289,30 +289,40 @@ Example output:
 }
 ```
 #### App settings inspection
+
+For shareable diagnostics, project names and slot-stickiness only; never print values that may hold connection strings, keys, or tokens:
+
 ```bash
 az functionapp config appsettings list \
     --resource-group $RG \
     --name $APP_NAME \
     --subscription $SUBSCRIPTION_ID \
+    --query "[].{name:name, slotSetting:slotSetting}" \
     --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--resource-group`, `--name`, `--subscription`, `--output` |
+| Key flags | `--resource-group`, `--name`, `--subscription`, `--query`, `--output` |
 | Variables | `$RG`, `$APP_NAME`, `$SUBSCRIPTION_ID` |
-| Expected result | Azure CLI reads current app settings without changing them; compare returned values and missing keys with the captured known-good state. |
+| Expected result | Azure CLI reads current app settings without changing them; compare returned names, slot-stickiness, and missing keys with the captured known-good state. |
 
 Example output:
 ```text
-Name                           Value
------------------------------  -----------------------------------------
-FUNCTIONS_WORKER_RUNTIME       python
-AzureWebJobsStorage            DefaultEndpointsProtocol=https;...
-WEBSITE_RUN_FROM_PACKAGE       1
-APPINSIGHTS_INSTRUMENTATIONKEY xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+Name                            SlotSetting
+-------------------------------  -------------
+FUNCTIONS_WORKER_RUNTIME        False
+AzureWebJobsStorage              False
+WEBSITE_RUN_FROM_PACKAGE        False
+APPINSIGHTS_INSTRUMENTATIONKEY  False
 ```
+
+!!! warning "When a rollback diff needs actual values"
+    Comparing a known-good snapshot sometimes requires the real values, not just
+    the names. Run the unfiltered list (`--query` omitted) locally only, redirect
+    output to a path outside the repository with `umask 077`, never paste the
+    values into tickets, chat, or support evidence, and delete the file after use.
 #### Control plane event history
 ```bash
 az monitor activity-log list \
@@ -432,7 +442,13 @@ az functionapp config appsettings list \
     --resource-group $RG \
     --name $APP_NAME \
     --subscription $SUBSCRIPTION_ID \
-    --query "[?name=='AzureWebJobsStorage' || name=='FUNCTIONS_WORKER_RUNTIME' || name=='WEBSITE_RUN_FROM_PACKAGE']" \
+    --query "[?name=='AzureWebJobsStorage' || name=='WEBSITE_RUN_FROM_PACKAGE'].name" \
+    --output table
+az functionapp config appsettings list \
+    --resource-group $RG \
+    --name $APP_NAME \
+    --subscription $SUBSCRIPTION_ID \
+    --query "[?name=='FUNCTIONS_WORKER_RUNTIME']" \
     --output table
 ```
 
@@ -441,18 +457,20 @@ az functionapp config appsettings list \
 | Command(s) | `az functionapp config appsettings list` |
 | Key flags | `--resource-group`, `--name`, `--subscription`, `--query`, `--output` |
 | Variables | `$RG`, `$APP_NAME`, `$SUBSCRIPTION_ID` |
-| Expected result | Azure CLI reads the selected settings without changing them; check missing values against the app's actual connection and deployment model. |
+| Expected result | Azure CLI reads the selected settings without changing them; the first call returns only the names of `AzureWebJobsStorage`/`WEBSITE_RUN_FROM_PACKAGE` (missing from the list means missing, a connection string is never printed), and the second confirms `FUNCTIONS_WORKER_RUNTIME`'s value, which is not sensitive. |
 
 Example output:
 ```text
+Name
+------------------------
+WEBSITE_RUN_FROM_PACKAGE
+
 Name                      Value
 ------------------------  -----
 FUNCTIONS_WORKER_RUNTIME  python
-WEBSITE_RUN_FROM_PACKAGE  1
-AzureWebJobsStorage
 ```
 !!! tip "How to Read This"
-    Empty `AzureWebJobsStorage` is usually enough to block startup or trigger initialization.
+    `AzureWebJobsStorage` is absent from the first query's result: this is usually enough to block startup or trigger initialization.
     When this appears after swap, check sticky settings and release variable scope first.
 ### H3: Deployment method not suited to hosting model
 #### Signals that support
@@ -475,6 +493,12 @@ traces
 | order by timestamp desc
 ```
 CLI:
+
+Run the exact-value package query only in a local terminal. Before running it,
+set `umask 077` and redirect the result to a path outside the repository. Never
+paste the value into tickets, chat, or support evidence; redact the query-string
+or SAS before sharing a diagnosis, then delete the local file.
+
 ```bash
 az functionapp config appsettings list \
     --resource-group $RG \
