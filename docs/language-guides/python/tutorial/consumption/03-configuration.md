@@ -223,21 +223,12 @@ az functionapp config appsettings list \
 
 
 Projected app settings excerpt (names and slot settings only; `--query` deliberately omits `value` so secrets are never printed):
-```json
-[
-  {
-    "name": "FUNCTIONS_WORKER_RUNTIME",
-    "slotSetting": false
-  },
-  {
-    "name": "AzureWebJobsStorage",
-    "slotSetting": false
-  },
-  {
-    "name": "APP_ENV",
-    "slotSetting": false
-  }
-]
+```text
+Name                      SlotSetting
+------------------------  -------------
+FUNCTIONS_WORKER_RUNTIME  False
+AzureWebJobsStorage       False
+APP_ENV                   False
 ```
 
 Verify the app is running:

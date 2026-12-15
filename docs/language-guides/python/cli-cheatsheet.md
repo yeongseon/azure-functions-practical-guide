@@ -76,9 +76,12 @@ func azure functionapp publish $APP_NAME --slot staging --python
 # Deploy with remote build (ensures Linux-compatible packages)
 func azure functionapp publish $APP_NAME --python --build remote
 
-# Fetch app settings from Azure to local
+# Fetch app settings from Azure to local (downloads ALL settings, including secrets)
 func azure functionapp fetch-app-settings $APP_NAME
 ```
+
+!!! warning "`fetch-app-settings` downloads every setting, including secrets"
+    `func azure functionapp fetch-app-settings` writes **all** app settings — not a single value — into `local.settings.json`, including any connection strings or keys. Run it only from a disposable project directory outside this repo, never commit the resulting `local.settings.json`, and delete it once you're done. Never paste its contents into tickets, chat, or support evidence.
 
 ### Settings Management
 
