@@ -55,7 +55,7 @@ Unlike introductory tutorials, this guide emphasizes what happens *after* your f
 | **KQL query library** for real investigation | No observability guidance |
 | **Hands-on lab guides** reproducing actual failures | No failure scenarios |
 | **Operations runbooks** for day-2 tasks | Setup-only documentation |
-| **4 languages × 4 hosting plans** with tested CLI | Single language/plan examples |
+| **5 languages × 4 hosting plans**, with documented/reported CLI steps (see the [Validation Evidence Audit](reference/validation-evidence-audit.md)) | Single language/plan examples |
 
 ## Navigate the Guide
 
@@ -64,7 +64,7 @@ Unlike introductory tutorials, this guide emphasizes what happens *after* your f
 | [Start Here](start-here/index.md) | Orientation, learning paths, hosting plan selection, and repository map. |
 | [Platform](platform/index.md) | Understand core Azure Functions architecture, hosting, scaling, networking, and security. |
 | [Best Practices](best-practices/index.md) | Apply production patterns for hosting selection, triggers, scaling, reliability, and deployment. |
-| [Language Guides](language-guides/index.md) | Follow end-to-end implementation tracks for Python, Node.js, Java, and .NET. |
+| [Language Guides](language-guides/index.md) | Follow end-to-end implementation tracks for Python, Node.js, Java, .NET, and PowerShell. |
 | [Operations](operations/index.md) | Run production workloads with deployment, monitoring, alerting, and recovery practices. |
 | [Troubleshooting](troubleshooting/index.md) | Diagnose trigger, scaling, dependency, and deployment issues quickly. |
 | [Reference](reference/index.md) | Use quick lookups for CLI, host.json, environment variables, and platform limits. |
