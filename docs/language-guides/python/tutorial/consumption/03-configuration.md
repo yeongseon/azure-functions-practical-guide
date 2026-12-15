@@ -125,15 +125,20 @@ export LOCATION="koreacentral"
 ```bash
 az functionapp config appsettings list \
   --name "$APP_NAME" \
-  --resource-group "$RG"
+  --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
+  --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI returns name and slot-setting pairs only; confirm the expected setting names are present before continuing. |
+
+!!! note "Share names, not values"
+    `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='FUNCTIONS_WORKER_RUNTIME'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `WEBSITE_RUN_FROM_PACKAGE`).
 
 
 ### Step 3 - Set required and custom app settings
@@ -205,36 +210,25 @@ Verify the updated settings are applied:
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI returns name and slot-setting pairs only; confirm the expected setting names are present before continuing. |
 
 
-App settings update excerpt (values are hidden by the platform for security):
-```json
-[
-  {
-    "name": "FUNCTIONS_WORKER_RUNTIME",
-    "slotSetting": false,
-    "value": null
-  },
-  {
-    "name": "AzureWebJobsStorage",
-    "slotSetting": false,
-    "value": null
-  },
-  {
-    "name": "APP_ENV",
-    "slotSetting": false,
-    "value": null
-  }
-]
+Projected app settings excerpt (names and slot settings only; `--query` deliberately omits `value` so secrets are never printed):
+```text
+Name                      SlotSetting
+------------------------  -------------
+FUNCTIONS_WORKER_RUNTIME  False
+AzureWebJobsStorage       False
+APP_ENV                   False
 ```
 
 Verify the app is running:
