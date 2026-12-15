@@ -406,7 +406,7 @@ Use the full conditions below and the scoped recovery procedure above before a w
 | Pre-deploy | Plan-specific deployment method compatibility confirmed | Architecture checklist and pipeline config review | Method matches hosting plan capabilities |
 | Pre-deploy | Artifact built once and versioned/signed | CI artifact metadata and provenance record | Single immutable artifact selected for release |
 | Pre-deploy | Package strategy confirmed | Shared read-only deployment precheck | `1` only for supported local-package workflows; actual URL for Linux Y1; no setting on Flex or manually forced setting for remote build |
-| Pre-deploy | Slot-sticky settings list validated | `az functionapp config appsettings list --resource-group "<resource-group>" --name "<app-name>" --slot "staging"` | Environment-specific settings marked sticky |
+| Pre-deploy | Slot-sticky settings list validated | `az functionapp config appsettings list --resource-group "<resource-group>" --name "<app-name>" --slot "staging" --query "[].{name:name, slotSetting:slotSetting}" --output table` | Environment-specific settings marked sticky; projection excludes values so connection strings and keys never appear in shareable output |
 | Pre-deploy | Rollback artifact/config snapshot exists | Release manifest and config snapshot store | Last-known-good artifact and config retrievable |
 | During deploy | Deploy to staging slot or isolated FC1 preprod app | Pipeline deploy job | Deployment succeeded without runtime startup errors |
 | During deploy | Health and trigger-aware smoke tests passed | Automated smoke test suite and synthetic trigger checks | Critical user and trigger paths pass |
