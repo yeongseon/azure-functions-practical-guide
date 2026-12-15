@@ -468,7 +468,7 @@ az functionapp log deployment show --resource-group "$RG" --name "$APP_NAME"
 | Command(s) | `az functionapp config show`, `az functionapp config appsettings list`, `az functionapp log deployment show` |
 | Key flags | `--resource-group`, `--name`, `--query`, `--output` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI returns provisioning details and the app-setting names/slot-stickiness (never values); confirm the resource name and successful provisioning state before continuing. |
+| Expected result | `config show` returns the configured Linux runtime stack, `appsettings list` returns only setting names and slot-stickiness, and the deployment-log command returns deployment records or reports that none are available. These read-only results help correlate runtime configuration and deployment history with the worker failures. |
 
 
 ### H4: Deployment regression

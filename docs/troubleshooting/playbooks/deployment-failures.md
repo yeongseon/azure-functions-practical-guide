@@ -493,6 +493,12 @@ traces
 | order by timestamp desc
 ```
 CLI:
+
+Run the exact-value package query only in a local terminal. Before running it,
+set `umask 077` and redirect the result to a path outside the repository. Never
+paste the value into tickets, chat, or support evidence; redact the query-string
+or SAS before sharing a diagnosis, then delete the local file.
+
 ```bash
 az functionapp config appsettings list \
     --resource-group $RG \
@@ -513,12 +519,6 @@ az monitor activity-log list \
 | Key flags | `--resource-group`, `--name`, `--subscription`, `--query`, `--output`, `--offset` |
 | Variables | `$RG`, `$APP_NAME`, `$SUBSCRIPTION_ID` |
 | Expected result | Azure CLI reads package settings and activity events without changing them; correlate deployment/configuration events with the captured incident timeline. |
-
-!!! warning "Handle the returned package URL as a secret"
-    `WEBSITE_RUN_FROM_PACKAGE` can hold a SAS-signed blob URL. Run this query
-    locally only, do not paste the full URL into tickets, chat, or support
-    evidence, redact the query-string/SAS portion before sharing a diagnosis,
-    and delete any captured output after use.
 
 Example output:
 ```text

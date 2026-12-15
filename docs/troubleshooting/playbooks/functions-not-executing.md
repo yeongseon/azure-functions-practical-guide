@@ -135,7 +135,7 @@ Use the action key below with the competing hypotheses and disproof in sections
 ### Quick CLI checks
 ```bash
 az functionapp function list --name "$APP_NAME" --resource-group "$RG" --output table
-az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?contains(name, 'Disabled')].{name:name, value:value}" --output table
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" --output tsv
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "traces | where timestamp > ago(30m) | where cloud_RoleName =~ '$APP_NAME' | where message has_any ('disabled','listener','Host started','unable to start') | project timestamp, severityLevel, message | order by timestamp desc" --output table
 ```
 
@@ -144,7 +144,7 @@ az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "tr
 | Command(s) | `az functionapp function list`, `az functionapp config appsettings list`, `az monitor log-analytics query` |
 | Key flags | `--name`, `--resource-group`, `--query`, `--output`, `--workspace`, `--analytics-query` |
 | Variables | `$APP_NAME`, `$RG`, `$WORKSPACE_ID` |
-| Expected result | Azure CLI reads current function and app-setting state without changing it; the `appsettings list` query is scoped to `*.Disabled` key names only, so the value is a safe boolean and never a connection string or token. |
+| Expected result | The function list reports each function's `IsDisabled` state. The app-settings query prints only names with the documented `AzureWebJobs.<FUNCTION_NAME>.Disabled` prefix and suffix, never setting values. |
 
 ### Example output
 ```text
@@ -153,9 +153,7 @@ Name             Trigger    IsDisabled
 QueueProcessor   queue      true
 health           http       false
 
-Name                                   Value
---------------------------------------  -----
-AzureWebJobs.QueueProcessor.Disabled    true
+AzureWebJobs.QueueProcessor.Disabled
 
 timestamp                    severityLevel  message
 ---------------------------  -------------  ---------------------------------------------------------------------------------
@@ -256,8 +254,8 @@ traces
 ```bash
 # Function inventory and state
 az functionapp function list --name "$APP_NAME" --resource-group "$RG" --output table
-# App settings: disabled-function flags only (never connection-string values)
-az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?contains(name, 'Disabled')].{name:name, value:value}" --output table
+# App settings: documented disabled-function key shape, names only
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" --output tsv
 # Listener and startup trace scan
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "traces | where timestamp > ago(30m) | where cloud_RoleName =~ '$APP_NAME' | where message has_any ('disabled','listener','Host started','unable to start') | project timestamp, message | order by timestamp desc" --output table
 # Runtime configuration
@@ -271,15 +269,16 @@ az monitor metrics list --resource "/subscriptions/$SUBSCRIPTION_ID/resourceGrou
 | Command(s) | `az functionapp function list`, `az functionapp config appsettings list`, `az monitor log-analytics query`, `az functionapp config show`, plus 1 more |
 | Key flags | `--name`, `--resource-group`, `--query`, `--output`, `--workspace`, `--analytics-query`, `--resource`, `--metric`, `--interval`, `--aggregation` |
 | Variables | `$APP_NAME`, `$RG`, `$WORKSPACE_ID`, `$SUBSCRIPTION_ID` |
-| Expected result | Azure CLI reads function and app-setting state without changing it; `appsettings list` is scoped to `*.Disabled` key names only, so no connection string or token value is ever printed. |
+| Expected result | The function list reports `IsDisabled`; the app-settings query emits only names matching the documented disabled-function key shape, while the other commands return listener traces, runtime configuration, and source activity without changing resources. |
 
 Example command output:
 ```text
-Name                                     Value
----------------------------------------  -----
-FUNCTIONS_EXTENSION_VERSION              ~4
-FUNCTIONS_WORKER_RUNTIME                 python
-AzureWebJobs.QueueProcessor.Disabled     true
+Name             Trigger    IsDisabled
+---------------  ---------  ----------
+QueueProcessor   queue      true
+health           http       false
+
+AzureWebJobs.QueueProcessor.Disabled
 
 timestamp                    message
 ---------------------------  --------------------------------------------------------------------------------
@@ -307,7 +306,7 @@ timestamp                    message
 **What to verify**
 ```bash
 az functionapp function list --name "$APP_NAME" --resource-group "$RG" --output table
-az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?contains(name, 'Disabled')].{name:name, value:value}" --output table
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" --output tsv
 ```
 
 | CLI element | Explanation |
@@ -315,7 +314,7 @@ az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG"
 | Command(s) | `az functionapp function list`, `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI reads current function and app-setting state without changing it; the `appsettings list` query is scoped to `*.Disabled` key names only, so the value is a safe boolean and never a connection string or token. |
+| Expected result | The function list reports each function's `IsDisabled` state, and the app-settings query returns only names matching the documented disabled-function key shape. No app-setting value is printed. |
 
 ```kusto
 let appName = "$APP_NAME";
