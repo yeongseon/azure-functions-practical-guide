@@ -17,6 +17,8 @@ content_sources:
       url: https://learn.microsoft.com/en-us/azure/azure-functions/create-first-function-cli-python
     - type: mslearn-adapted
       url: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan
+    - type: mslearn-adapted
+      url: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies
   diagrams:
     - id: what-you-ll-build
       type: flowchart
@@ -316,7 +318,7 @@ curl --request GET "https://$APP_NAME.azurewebsites.net/api/hello/FlexTest"
 ### Step 9 - Review Flex Consumption-specific notes
 
 - Flex Consumption routes all traffic through the integrated VNet by default once configured.
-- Flex Consumption does not support custom container hosting for Function Apps.
+- Flex Consumption does not support a complete custom Function App container image. This package deployment uses the GA code-package model. Flex Consumption also offers a separate worker-only container image for OS-level dependencies in preview for Python 3.13-3.15; see [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
 - Use long-form CLI flags for maintainable runbooks.
 
 ## Verification
@@ -373,3 +375,4 @@ Hello endpoint response:
 - [Azure Functions Python developer guide (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python)
 - [Create your first Azure Function with Core Tools (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/create-first-function-cli-python)
 - [Azure Functions Flex Consumption plan (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan)
+- [Use OS-level dependencies via containers with Azure Functions Flex Consumption (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies)
