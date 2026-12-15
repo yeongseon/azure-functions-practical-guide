@@ -39,7 +39,7 @@ Comprehensive guide for running serverless applications on Azure Functions — f
 | [Troubleshooting](https://yeongseon.dev/azure-functions-python/practical-guide/troubleshooting/) | Playbooks, KQL queries, methodology, and hands-on labs | Historical lab coverage |
 | [Reference](https://yeongseon.dev/azure-functions-python/practical-guide/reference/) | CLI cheatsheet, host.json, platform limits | Comprehensive |
 
-**Status legend**: **Historical lab coverage** = Comprehensive guidance accompanied by reported historical lab observations (unverified trust; see the [Validation Evidence Audit](https://yeongseon.dev/azure-functions-python/practical-guide/reference/validation-evidence-audit/)) · **Comprehensive** = Full section, sourced from Microsoft Learn; tutorial CLI/Bicep claims are documented or reported, not live-verified — see the [Validation Evidence Audit](https://yeongseon.dev/azure-functions-python/practical-guide/reference/validation-evidence-audit/) for per-language/per-plan status · **Published** = Core content in place, still expanding · **In progress** = Partial content, active development · **Planned** = Placeholder, content not yet started
+**Status legend**: **Historical lab coverage** = Comprehensive guidance accompanied by reported historical lab observations (unverified trust; see the [Validation Evidence Audit](https://yeongseon.dev/azure-functions-python/practical-guide/reference/validation-evidence-audit/)) · **Comprehensive** = Full section, sourced from Microsoft Learn; tutorial CLI/Bicep records include documented/reported, local-only/static, and not-tested entries, and none are real-run-backed — all evidence trust remains unverified; see the [Validation Evidence Audit](https://yeongseon.dev/azure-functions-python/practical-guide/reference/validation-evidence-audit/) for per-language/per-plan status · **Published** = Core content in place, still expanding · **In progress** = Partial content, active development · **Planned** = Placeholder, content not yet started
 
 ## Hosting Scope
 
@@ -60,7 +60,7 @@ Azure Container Apps hosting for Azure Functions is planned as a separate sectio
 - **.NET** (isolated worker model, 4 hosting plan tracks)
 - **PowerShell** (classic `function.json` model, 4 hosting plan tracks)
 
-Each guide covers: local development, first deploy, configuration, logging, infrastructure as code, CI/CD, and trigger extensions. CLI/Bicep steps in these tutorials are documented or reported, not independently live-verified; Python, Node.js, Java, and .NET carry reported `az_cli` results, while PowerShell currently has none recorded — see the [Validation Evidence Audit](https://yeongseon.dev/azure-functions-python/practical-guide/reference/validation-evidence-audit/) for the full per-language/per-plan breakdown.
+Each guide covers: local development, first deploy, configuration, logging, infrastructure as code, CI/CD, and trigger extensions. Tutorial CLI/Bicep records include documented/reported, local-only/static, and not-tested entries; none are real-run-backed, and all evidence trust remains unverified. Python, Node.js, Java, and .NET carry reported `az_cli` results, while PowerShell currently has none recorded — see the [Validation Evidence Audit](https://yeongseon.dev/azure-functions-python/practical-guide/reference/validation-evidence-audit/) for the full per-language/per-plan breakdown.
 
 ## Quick Start
 

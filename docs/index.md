@@ -53,9 +53,9 @@ Unlike introductory tutorials, this guide emphasizes what happens *after* your f
 |---|---|
 | **Troubleshooting playbooks** with falsifiable hypotheses | "It works" happy-path only |
 | **KQL query library** for real investigation | No observability guidance |
-| **Hands-on lab guides** reproducing actual failures | No failure scenarios |
+| **Hands-on lab guides** for failure scenarios, with evidence limitations documented in the [Validation Evidence Audit](reference/validation-evidence-audit.md) | No failure scenarios |
 | **Operations runbooks** for day-2 tasks | Setup-only documentation |
-| **5 languages × 4 hosting plans**, with documented/reported CLI steps (see the [Validation Evidence Audit](reference/validation-evidence-audit.md)) | Single language/plan examples |
+| **5 languages × 4 hosting plans**, with CLI records reported or not tested, not live-verified (see the [Validation Evidence Audit](reference/validation-evidence-audit.md)) | Single language/plan examples |
 
 ## Navigate the Guide
 
