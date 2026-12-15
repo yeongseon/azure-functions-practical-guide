@@ -155,10 +155,12 @@ az functionapp config appsettings set \
   --resource-group $RG \
   --settings "KEY1=value1" "KEY2=value2"
 
-# List all app settings
+# List app settings (names and slot settings only - avoids printing values)
 az functionapp config appsettings list \
   --name $APP_NAME \
-  --resource-group $RG
+  --resource-group $RG \
+  --query "[].{name:name, slotSetting:slotSetting}" \
+  --output table
 
 # Delete an app setting
 az functionapp config appsettings delete \
@@ -170,9 +172,12 @@ az functionapp config appsettings delete \
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings set`, `az functionapp config appsettings list`, `az functionapp config appsettings delete` |
-| Key flags | `--name`, `--resource-group`, `--settings`, `--setting-names` |
+| Key flags | `--name`, `--resource-group`, `--settings`, `--query`, `--output`, `--setting-names` |
 | Variables | `$APP_NAME`, `$RG` |
 | Expected result | Azure CLI completes the removal request; verify the target no longer appears in follow-up `show` or `list` output. |
+
+!!! note "Share names, not values"
+    `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='FUNCTIONS_WORKER_RUNTIME'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `WEBSITE_RUN_FROM_PACKAGE`).
 
 
 ### Configuration
