@@ -194,6 +194,9 @@ Choose deployment method by governance level, release frequency, and plan capabi
 
 For code-based apps, use this matrix before selecting a publish command. It summarizes [official package guidance](https://learn.microsoft.com/en-us/azure/azure-functions/deployment-zip-push) and [deployment technologies](https://learn.microsoft.com/en-us/azure/azure-functions/functions-deployment-technologies), not measured deployment results.
 
+!!! note "Scope: code-package deployment only"
+    This matrix covers **code-package deployment**, the generally available and default path for every plan. Flex Consumption also has a separate, **preview** worker-only container-image deployment path (`functionAppConfig.deployment.storage.type: Registry`) for apps that need OS-level dependencies; it is not a row in this matrix because it replaces the package/`wwwroot` model entirely. See [Flex Consumption plan — deployment models](../platform/hosting.md#deployment-model-code-package-ga-vs-worker-only-container-preview).
+
 | Hosting plan / OS | Deployment mechanism | Package setting | Read-only content behavior |
 | --- | --- | --- | --- |
 | Windows Consumption (Y1) | ZIP deployment through supported tools | `WEBSITE_RUN_FROM_PACKAGE=1` for a ready-to-run local package | Package mounts as read-only `wwwroot`; no in-place edits. |
