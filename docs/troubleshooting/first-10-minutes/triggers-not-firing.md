@@ -149,6 +149,7 @@ The most common (and most overlooked) cause of zero invocations is a disabled fu
 az functionapp function list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{Name:name, IsDisabled:isDisabled}" \
   --output table
 
 az functionapp config appsettings list \
@@ -171,10 +172,10 @@ Use `az functionapp function list` for the `IsDisabled` boolean: it already repo
 ### Example Output
 
 ```text
-Name             Trigger    IsDisabled
----------------  ---------  ----------
-QueueProcessor   queue      true
-health           http       false
+Name                                IsDisabled
+----------------------------------  ----------
+func-myapp-prod/QueueProcessor      True
+func-myapp-prod/health              False
 
 AzureWebJobs.QueueProcessor.Disabled
 ```
