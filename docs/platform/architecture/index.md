@@ -117,8 +117,11 @@ content_validation:
     - claim: "Flex Consumption supports VNet integration and inbound private endpoints"
       source: https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options
       verified: true
-    - claim: "Flex Consumption supports a connection string or identity-based connection for AzureWebJobsStorage (identity is recommended, not required), and uses Event Grid for blob triggers"
+    - claim: "AzureWebJobsStorage supports a connection string or identity-based connection, and identity is recommended but not required"
       source: https://learn.microsoft.com/en-us/azure/azure-functions/storage-considerations#storage-account-connection-setting
+      verified: true
+    - claim: "On Flex Consumption, the Blob storage trigger only supports the Event Grid source"
+      source: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan#considerations
       verified: true
 ---
 
@@ -483,7 +486,7 @@ Host storage is a foundational runtime dependency for state, leases, and checkpo
 When you choose Flex Consumption, account for these platform constraints early:
 
 - **No Kudu/SCM endpoint** for debugging/deployment workflows.
-- **Host storage can use a connection string or identity-based connection** (for example, `AzureWebJobsStorage__accountName`); managed identity is the Microsoft-recommended default, not a Flex-specific requirement. Deployment storage is configured and authenticated separately — see [Storage Connectivity](../storage-connectivity.md#host-storage-authentication-including-flex).
+- **Host storage can use a connection string or identity-based connection** (for example, `AzureWebJobsStorage__accountName`); Microsoft recommends managed identity when possible, but it is not a Flex-specific requirement. Deployment storage is configured and authenticated separately — see [Storage Connectivity](../storage-connectivity.md#host-storage-authentication-including-flex).
 - **Blob trigger uses Event Grid source on Flex**; polling blob trigger mode is not supported.
 These constraints are design-time decisions, not post-deployment tweaks.
 
