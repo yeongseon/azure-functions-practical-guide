@@ -159,15 +159,16 @@ And the Maven plugin for packaging:
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI returns the setting names and slot-setting flags only; the `--query` projection excludes values so connection strings and keys never appear in shareable diagnostics output. |
 
 
 ### Step 6 - Verify runtime behavior with info endpoint
@@ -220,25 +221,25 @@ Java|17           True        1
 
 ## Verification
 
-App settings output (showing key fields):
+App settings output (showing key fields, names and slot-setting flags only):
 
 ```text
-Name                                    Value
---------------------------------------  -----------------------------------------------
-FUNCTIONS_WORKER_RUNTIME                java
-FUNCTIONS_EXTENSION_VERSION             ~4
-APP_ENV                                 production
-JAVA_OPTS                               -Xmx512m -XX:+UseContainerSupport
-AzureWebJobsStorage                     DefaultEndpointsProtocol=https;AccountName=...
-APPLICATIONINSIGHTS_CONNECTION_STRING   InstrumentationKey=<instrumentation-key>;...
-QueueStorage                            DefaultEndpointsProtocol=https;AccountName=...
-EventHubConnection                      Endpoint=sb://placeholder.servicebus.windows.net/;...
-WEBSITE_CONTENTSHARE                    func-jprem-04100200edf38b61b3ce
-WEBSITE_CONTENTAZUREFILECONNECTIONSTRING DefaultEndpointsProtocol=https;AccountName=...
+Name                                       SlotSetting
+--------------------------------------     -----------
+FUNCTIONS_WORKER_RUNTIME                   False
+FUNCTIONS_EXTENSION_VERSION                False
+APP_ENV                                    False
+JAVA_OPTS                                  False
+AzureWebJobsStorage                        False
+APPLICATIONINSIGHTS_CONNECTION_STRING      False
+QueueStorage                               False
+EventHubConnection                         False
+WEBSITE_CONTENTSHARE                       False
+WEBSITE_CONTENTAZUREFILECONNECTIONSTRING   False
 ```
 
 !!! warning "Sensitive values in app settings"
-    Connection strings and keys appear in the output. In production, use Azure Key Vault references instead of storing secrets directly in app settings.
+    `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `QueueStorage`, `EventHubConnection`, and `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` hold connection strings and keys. The projection above never prints values; to inspect one locally, run `umask 077 && az functionapp config appsettings list --name $APP_NAME --resource-group $RG --query "[?name=='<SETTING_NAME>'].value | [0]" --output tsv > "/absolute/path/outside/the/repo/setting-name.value"`, replacing `<SETTING_NAME>` with the exact setting name and `/absolute/path/outside/the/repo/setting-name.value` with an explicit full path outside this checkout (run only on your machine; delete the file after use — never paste raw values into tickets or chat). In production, prefer Azure Key Vault references over storing secrets directly in app settings.
 
 !!! note "Premium-specific settings"
     Premium plans include `WEBSITE_CONTENTSHARE` and `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` for Azure Files content share — these are auto-configured and should not be modified manually.
