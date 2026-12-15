@@ -705,21 +705,23 @@ az functionapp function list \
 | Expected result | Azure CLI returns the requested resource data; verify names, IDs, status fields, or metric values match the scenario. |
 
 
-Capture app settings relevant to storage:
+Capture app settings relevant to storage (names and slot-stickiness only; never the
+connection string value, which carries the storage account key):
 
 ```bash
 az functionapp config appsettings list \
   --resource-group "$RG" \
   --name "$APP_NAME" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output json
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--resource-group`, `--name`, `--output` |
+| Key flags | `--resource-group`, `--name`, `--query`, `--output` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads current app settings without changing them; confirm `AzureWebJobsStorage` and other storage-related keys are present by name. |
 
 
 Check baseline host logs in short time window:
