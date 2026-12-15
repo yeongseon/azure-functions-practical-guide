@@ -98,18 +98,21 @@ az functionapp config appsettings set \
   --resource-group $RG \
   --settings "FUNCTIONS_WORKER_RUNTIME=powershell" "FUNCTIONS_WORKER_RUNTIME_VERSION=7.4"
 
-# List all app settings
+# List app setting names and slot-stickiness only (default shareable diagnostics;
+# app settings can hold connection strings, keys, and SAS tokens, so never list raw values)
 az functionapp config appsettings list \
   --name $APP_NAME \
-  --resource-group $RG
+  --resource-group $RG \
+  --query "[].{name:name, slotSetting:slotSetting}" \
+  --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings set`, `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--settings` |
+| Key flags | `--name`, `--resource-group`, `--settings`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON shows the expected value. |
+| Expected result | Azure CLI applies the configuration change or lists only setting names and `slotSetting`; confirm no secret values appear in the output. To check one known non-sensitive setting's value, filter explicitly, e.g. `--query "[?name=='FUNCTIONS_WORKER_RUNTIME'].value" --output tsv`. Never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `*_TOKEN`, `AzureWebJobsStorage`, `WEBSITE_RUN_FROM_PACKAGE`, `APPLICATIONINSIGHTS_CONNECTION_STRING`); use `[?name=='X'].name` for presence-only checks of those. |
 
 ### Logs
 
