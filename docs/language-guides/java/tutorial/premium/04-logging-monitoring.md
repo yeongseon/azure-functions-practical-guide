@@ -129,7 +129,7 @@ az functionapp config appsettings list \
 !!! note "Connection string value"
     This presence check never prints the connection-string value. To inspect the actual value locally, see the local-only handling guidance in [03 - Configuration](03-configuration.md#step-5-verify-effective-settings).
 
-Expected output:
+Historical validation evidence (unchanged): the 2026-04-10 run recorded the connection-string shape below using the former value-bearing query. The presence-only command above now returns only APPLICATIONINSIGHTS_CONNECTION_STRING; no new Azure execution is claimed.
 
 ```text
 InstrumentationKey=<instrumentation-key>;IngestionEndpoint=https://koreacentral-0.in.applicationinsights.azure.com/;...

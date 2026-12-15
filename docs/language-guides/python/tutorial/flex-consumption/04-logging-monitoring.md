@@ -203,6 +203,7 @@ Expected output:
 }
 ```
 
+Historical validation evidence (unchanged): the 2026-04-09 run recorded the response below from the former full-object query. The current projection intentionally omits value; no new Azure execution is claimed.
 
 ```json
 [
