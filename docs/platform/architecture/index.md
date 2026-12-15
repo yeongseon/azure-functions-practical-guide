@@ -523,7 +523,7 @@ flowchart TD
 
 ### Trigger processing patterns in architecture
 - **Synchronous path**: HTTP trigger returns response to client.
-- **Asynchronous path**: queue/event trigger acknowledges only after successful processing.
+- **Asynchronous path**: completion semantics are trigger-specific, not a single rule. Storage Queue trigger deletes the message only after the function completes without an exception (retried via the poison-queue policy). Service Bus trigger uses explicit settlement (complete/abandon/dead-letter), configurable via `autoCompleteMessages`. Event Hubs trigger advances the partition checkpoint after each execution completes — **with or without an exception** — unless a retry policy is configured, in which case the checkpoint advances only after the policy finishes; a terminal exception or a crashed instance before checkpointing does not retry that batch indefinitely and does not guarantee exactly-once delivery. See [Event Hubs trigger](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-hubs-trigger) and [reliable event processing](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reliable-event-processing).
 This distinction influences timeout, retry, and scaling behavior across the whole architecture.
 
 ### Inspect architecture with Azure CLI
