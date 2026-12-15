@@ -218,7 +218,7 @@ EventHubConnection                      False
 ```
 
 !!! warning "Sensitive values in app settings"
-    `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `QueueStorage`, and `EventHubConnection` hold connection strings and keys. The projection above never prints values; to inspect one locally, run `umask 077 && az functionapp config appsettings list --name $APP_NAME --resource-group $RG --query "[?name=='<SETTING_NAME>'].value | [0]" --output tsv > /path/outside/the/repo/<setting-name>.value`, replacing `<SETTING_NAME>` with the exact setting name and `/path/outside/the/repo` with an explicit path outside this checkout (run only on your machine; delete the file after use — never paste raw values into tickets or chat). In production, prefer Azure Key Vault references over storing secrets directly in app settings.
+    `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `QueueStorage`, and `EventHubConnection` hold connection strings and keys. The projection above never prints values; to inspect one locally, run `umask 077 && az functionapp config appsettings list --name $APP_NAME --resource-group $RG --query "[?name=='<SETTING_NAME>'].value | [0]" --output tsv > "/absolute/path/outside/the/repo/setting-name.value"`, replacing `<SETTING_NAME>` with the exact setting name and `/absolute/path/outside/the/repo/setting-name.value` with an explicit full path outside this checkout (run only on your machine; delete the file after use — never paste raw values into tickets or chat). In production, prefer Azure Key Vault references over storing secrets directly in app settings.
 
 ## Next Steps
 
