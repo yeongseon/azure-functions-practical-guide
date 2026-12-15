@@ -409,7 +409,7 @@ requests
 **CLI verification**
 
 ```bash
-az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --output table
+az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp config show --resource-group "$RG" --name "$APP_NAME" --output json
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "exceptions | where timestamp > ago(2h) | where cloud_RoleName =~ '$APP_NAME' | where outerMessage has_any ('timed out','FunctionTimeoutException') | summarize count() by type, outerMessage" --output table
 ```
@@ -417,9 +417,9 @@ az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "ex
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list`, `az functionapp config show`, `az monitor log-analytics query` |
-| Key flags | `--resource-group`, `--name`, `--output`, `--workspace`, `--analytics-query` |
+| Key flags | `--resource-group`, `--name`, `--query`, `--output`, `--workspace`, `--analytics-query` |
 | Variables | `$RG`, `$APP_NAME`, `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads current app settings and config without changing them; `appsettings list` reports only setting names and slot-stickiness, confirming a timeout-related key exists or is missing without printing its value. |
 
 
 ### H3: Memory pressure or runtime mismatch
@@ -459,7 +459,7 @@ traces
 
 ```bash
 az functionapp config show --resource-group "$RG" --name "$APP_NAME" --query "linuxFxVersion" --output tsv
-az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --output table
+az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp log deployment show --resource-group "$RG" --name "$APP_NAME"
 ```
 
@@ -468,7 +468,7 @@ az functionapp log deployment show --resource-group "$RG" --name "$APP_NAME"
 | Command(s) | `az functionapp config show`, `az functionapp config appsettings list`, `az functionapp log deployment show` |
 | Key flags | `--resource-group`, `--name`, `--query`, `--output` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI returns provisioning details; confirm the resource name and successful provisioning state before continuing. |
+| Expected result | Azure CLI returns provisioning details and the app-setting names/slot-stickiness (never values); confirm the resource name and successful provisioning state before continuing. |
 
 
 ### H4: Deployment regression

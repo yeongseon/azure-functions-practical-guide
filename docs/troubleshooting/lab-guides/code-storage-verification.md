@@ -558,7 +558,8 @@ az deployment group create \
 
 Validation focus:
 
-- `WEBSITE_RUN_FROM_PACKAGE=1` exists.
+- `WEBSITE_RUN_FROM_PACKAGE` is present (do not print its value; on some deployment
+  modes it is a SAS URL rather than a plain `1`).
 - `alwaysOn=true` is configured in site config.
 - No Azure Files content settings are expected.
 
@@ -566,21 +567,40 @@ Validation focus:
 
 Use these exact inspection commands for each app.
 
-List app settings:
+List app settings (names and slot-stickiness only; never the connection strings or
+keys the values can carry):
 
 ```bash
 az functionapp config appsettings list \
   --resource-group "$RG" \
   --name "$APP_NAME" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output json
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--resource-group`, `--name`, `--output` |
+| Key flags | `--resource-group`, `--name`, `--query`, `--output` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads current app settings without changing them; confirm the expected keys (including `WEBSITE_RUN_FROM_PACKAGE`) are present by name. |
+
+To confirm `WEBSITE_RUN_FROM_PACKAGE` is present without printing its value (it can hold a SAS URL on some deployment modes):
+
+```bash
+az functionapp config appsettings list \
+  --resource-group "$RG" \
+  --name "$APP_NAME" \
+  --query "[?name=='WEBSITE_RUN_FROM_PACKAGE'].name" \
+  --output tsv
+```
+
+| CLI element | Explanation |
+|---|---|
+| Command(s) | `az functionapp config appsettings list` |
+| Key flags | `--resource-group`, `--name`, `--query`, `--output` |
+| Variables | `$RG`, `$APP_NAME` |
+| Expected result | Azure CLI returns the setting name only if it is configured; no value is printed. |
 
 
 Show function app config (required for Flex verification):
@@ -847,35 +867,35 @@ dependencies
 
 | Plan | Setting / Config | Expected value | Verification command |
 |---|---|---|---|
-| Y1 | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --output json` |
-| Y1 | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --output json` |
-| Y1 | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Present and non-empty | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --output json` |
-| Y1 | `WEBSITE_CONTENTSHARE` | Present and non-empty | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --output json` |
+| Y1 | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --query "[?name=='AzureWebJobsStorage__accountName']" --output json` |
+| Y1 | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --query "[?name=='AzureWebJobsStorage__credential']" --output json` |
+| Y1 | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Present (do not print the value; it is a connection string) | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --query "[?name=='WEBSITE_CONTENTAZUREFILECONNECTIONSTRING'].name" --output tsv` |
+| Y1 | `WEBSITE_CONTENTSHARE` | Present and non-empty | `az functionapp config appsettings list --resource-group "$RG_Y1" --name "$APP_Y1" --query "[?name=='WEBSITE_CONTENTSHARE']" --output json` |
 | Linux Y1 | `WEBSITE_RUN_FROM_PACKAGE` | Deployment-managed/external HTTPS URL, or absent while configured for remote build; never `1`. Verify artifact access and actual execution separately. | [Read-only package precheck](../../operations/deployment.md#package-configuration-precheck-read-only) |
 | Y1 | Identity | `SystemAssigned` | `az functionapp identity show --resource-group "$RG_Y1" --name "$APP_Y1" --output json` |
 | Y1 | Storage access mode | `allowPublicAccess=true`, `allowSharedKeyAccess=true` | `az storage account show --resource-group "$RG_Y1" --name "$STORAGE_Y1" --query "{allowPublicAccess: allowBlobPublicAccess, allowSharedKeyAccess: allowSharedKeyAccess}" --output json` |
-| FC1 | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --output json` |
-| FC1 | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --output json` |
-| FC1 | `AzureWebJobsStorage__clientId` | UAI client ID present | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --output json` |
-| FC1 | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Absent | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --output json` |
-| FC1 | `WEBSITE_CONTENTSHARE` | Absent | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --output json` |
-| FC1 | `WEBSITE_RUN_FROM_PACKAGE` | Absent | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --output json` |
+| FC1 | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --query "[?name=='AzureWebJobsStorage__accountName']" --output json` |
+| FC1 | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --query "[?name=='AzureWebJobsStorage__credential']" --output json` |
+| FC1 | `AzureWebJobsStorage__clientId` | UAI client ID present | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --query "[?name=='AzureWebJobsStorage__clientId']" --output json` |
+| FC1 | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Absent | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --query "[?name=='WEBSITE_CONTENTAZUREFILECONNECTIONSTRING']" --output json` |
+| FC1 | `WEBSITE_CONTENTSHARE` | Absent | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --query "[?name=='WEBSITE_CONTENTSHARE']" --output json` |
+| FC1 | `WEBSITE_RUN_FROM_PACKAGE` | Absent | `az functionapp config appsettings list --resource-group "$RG_FC1" --name "$APP_FC1" --query "[?name=='WEBSITE_RUN_FROM_PACKAGE']" --output json` |
 | FC1 | Deployment storage type | `blobContainer` | `az functionapp show --resource-group "$RG_FC1" --name "$APP_FC1" --query "functionAppConfig" --output json` |
 | FC1 | Deployment auth type | `UserAssignedIdentity` | `az functionapp show --resource-group "$RG_FC1" --name "$APP_FC1" --query "functionAppConfig" --output json` |
 | FC1 | Identity | `UserAssigned` | `az functionapp identity show --resource-group "$RG_FC1" --name "$APP_FC1" --output json` |
 | FC1 | Storage access mode | `allowPublicAccess=false`, `allowSharedKeyAccess=false` | `az storage account show --resource-group "$RG_FC1" --name "$STORAGE_FC1" --query "{allowPublicAccess: allowBlobPublicAccess, allowSharedKeyAccess: allowSharedKeyAccess}" --output json` |
-| EP | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --output json` |
-| EP | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --output json` |
-| EP | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Present and non-empty | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --output json` |
-| EP | `WEBSITE_CONTENTSHARE` | Present and non-empty | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --output json` |
-| EP | `WEBSITE_RUN_FROM_PACKAGE` | Not set in template | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --output json` |
+| EP | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --query "[?name=='AzureWebJobsStorage__accountName']" --output json` |
+| EP | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --query "[?name=='AzureWebJobsStorage__credential']" --output json` |
+| EP | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Present (do not print the value; it is a connection string) | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --query "[?name=='WEBSITE_CONTENTAZUREFILECONNECTIONSTRING'].name" --output tsv` |
+| EP | `WEBSITE_CONTENTSHARE` | Present and non-empty | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --query "[?name=='WEBSITE_CONTENTSHARE']" --output json` |
+| EP | `WEBSITE_RUN_FROM_PACKAGE` | Not set in template | `az functionapp config appsettings list --resource-group "$RG_EP" --name "$APP_EP" --query "[?name=='WEBSITE_RUN_FROM_PACKAGE']" --output json` |
 | EP | Identity | `SystemAssigned` | `az functionapp identity show --resource-group "$RG_EP" --name "$APP_EP" --output json` |
 | EP | Storage access mode | `allowPublicAccess=true`, `allowSharedKeyAccess=true` | `az storage account show --resource-group "$RG_EP" --name "$STORAGE_EP" --query "{allowPublicAccess: allowBlobPublicAccess, allowSharedKeyAccess: allowSharedKeyAccess}" --output json` |
-| ASP | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --output json` |
-| ASP | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --output json` |
-| ASP | `WEBSITE_RUN_FROM_PACKAGE` | `1` | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --output json` |
-| ASP | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Absent | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --output json` |
-| ASP | `WEBSITE_CONTENTSHARE` | Absent | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --output json` |
+| ASP | `AzureWebJobsStorage__accountName` | Storage account name | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --query "[?name=='AzureWebJobsStorage__accountName']" --output json` |
+| ASP | `AzureWebJobsStorage__credential` | `managedidentity` | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --query "[?name=='AzureWebJobsStorage__credential']" --output json` |
+| ASP | `WEBSITE_RUN_FROM_PACKAGE` | Present; confirm the literal `1` via the [read-only package precheck](../../operations/deployment.md#package-configuration-precheck-read-only), not a shared app settings dump | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --query "[?name=='WEBSITE_RUN_FROM_PACKAGE'].name" --output tsv` |
+| ASP | `WEBSITE_CONTENTAZUREFILECONNECTIONSTRING` | Absent | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --query "[?name=='WEBSITE_CONTENTAZUREFILECONNECTIONSTRING']" --output json` |
+| ASP | `WEBSITE_CONTENTSHARE` | Absent | `az functionapp config appsettings list --resource-group "$RG_ASP" --name "$APP_ASP" --query "[?name=='WEBSITE_CONTENTSHARE']" --output json` |
 | ASP | Identity | `SystemAssigned` | `az functionapp identity show --resource-group "$RG_ASP" --name "$APP_ASP" --output json` |
 | ASP | Storage access mode | `allowPublicAccess=true`, `allowSharedKeyAccess=false` | `az storage account show --resource-group "$RG_ASP" --name "$STORAGE_ASP" --query "{allowPublicAccess: allowBlobPublicAccess, allowSharedKeyAccess: allowSharedKeyAccess}" --output json` |
 
