@@ -282,21 +282,25 @@ flowchart TD
     | Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
 
 
-7. Inspect current app settings and verify key values.
+7. Inspect current app setting names and slot settings.
 
     ```bash
     az functionapp config appsettings list \
       --name "$APP_NAME" \
       --resource-group "$RG" \
+      --query "[].{name:name, slotSetting:slotSetting}" \
       --output table
     ```
 
     | CLI element | Explanation |
     |---|---|
     | Command(s) | `az functionapp config appsettings list` |
-    | Key flags | `--name`, `--resource-group`, `--output` |
+    | Key flags | `--name`, `--resource-group`, `--query`, `--output` |
     | Variables | `$APP_NAME`, `$RG` |
-    | Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+    | Expected result | Azure CLI returns name and slot-setting pairs only; confirm the expected setting names are present before continuing. |
+
+    !!! note "Share names, not values"
+        `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='AZURE_FUNCTIONS_ENVIRONMENT'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`).
 
 
 8. Review Premium configuration constraints.

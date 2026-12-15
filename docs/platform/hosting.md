@@ -17,6 +17,10 @@ content_sources:
       url: https://learn.microsoft.com/en-us/azure/azure-functions/manage-connections
     - type: mslearn-adapted
       url: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to#configure-deployment-settings
+    - type: mslearn
+      url: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies
+    - type: mslearn
+      url: https://learn.microsoft.com/en-us/azure/azure-functions/container-concepts
   diagrams:
     - id: hosting-plans-at-a-glance
       type: flowchart
@@ -40,7 +44,7 @@ content_sources:
         - https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options
 content_validation:
   status: verified
-  last_reviewed: 2026-10-25
+  last_reviewed: 2026-12-15
   reviewer: agent
   core_claims:
     - claim: "AzureWebJobsStorage supports a connection string or an identity-based connection, including on Flex Consumption."
@@ -54,6 +58,9 @@ content_validation:
       verified: true
     - claim: "Dedicated plan apps do not have the default Azure Files content-share dependency."
       source: https://learn.microsoft.com/en-us/azure/azure-functions/storage-considerations#create-an-app-without-azure-files
+      verified: true
+    - claim: "Flex Consumption's worker-only customer-provided container image (OS-level dependencies) is a preview capability, distinct from the complete Function App containers on Premium and Dedicated; during preview it supports Linux amd64 images only, with .NET isolated (.NET 10/11), Python (3.13-3.15), Node.js (24), and Go (1.27), and does not support Durable Functions or the Azure Service Bus extension."
+      source: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies
       verified: true
 ---
 
@@ -208,6 +215,28 @@ At creation time, you choose an instance memory size profile (for example 512 MB
 #### Always-ready behavior
 
 Flex supports always-ready instances per function group to reduce startup latency while retaining scale-to-zero for non-baseline traffic.
+
+#### Deployment model: code package (GA) vs. worker-only container (preview)
+
+Flex Consumption's default and only generally available deployment model is **code-package deployment**: you build and zip your project, Azure stores the package in a Blob container (`functionAppConfig.deployment.storage`), and the platform mounts it as read-only `wwwroot`. See [Package configuration by plan and OS](../operations/deployment.md#package-configuration-by-plan-and-os).
+
+!!! warning "Preview: worker-only container image"
+    Flex Consumption also supports a **customer-provided container image** so an app can add OS-level dependencies (native libraries, fonts, drivers) beyond what the language package manager provides. This capability is **in preview**; Preview capabilities can change.
+
+    This is a different image contract from the complete Function App containers used on Premium or Dedicated:
+
+    | | Flex Consumption container (preview) | Premium / Dedicated custom container |
+    |---|---|---|
+    | Image contains | Application, **one** supported language worker, language/application dependencies, OS packages | Functions host, worker, app, and dependencies (built from a classic Functions base image) |
+    | Functions host | Supplied, operated, and patched by Azure **outside** the image | Included **inside** your image; you own host updates |
+    | Supported languages during preview | .NET isolated (.NET 10/11), Python (3.13-3.15), Node.js (24), Go (1.27) only | Any language with a published Functions base image |
+    | Supported architecture during preview | Linux `amd64` only | Not the Flex preview contract; verify architecture support for the selected plan and image |
+    | Unsupported trigger/extension features during preview | Durable Functions, Azure Service Bus extension | Not the Flex preview contract; verify feature support for the selected plan, runtime, and extension |
+    | Resource shape | `functionAppConfig.deployment.storage.type: Registry` | Standard container-image site configuration |
+
+    Additional preview limitations for the Flex Consumption container image: no availability-zone support, no supported developer experience for running or testing the container image locally, and no Azure Monitor metrics experience in the Azure portal.
+
+    Do not reuse classic Functions base-image startup settings (`FUNCTIONS_WORKER_RUNTIME`, `FUNCTIONS_EXTENSION_VERSION`, platform endpoint configuration baked into the image): the platform injects worker connection details for you, and Microsoft Learn says not to add these settings to a container-image Flex app. The container image still places the function application at `/home/site/wwwroot` (configured via the app setting `AzureWebJobsScriptRoot=/home/site/wwwroot`); the preview replaces the package-based deployment mechanism, not the `wwwroot` path itself. For the full configuration and Dockerfile guidance, see [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies) (official, preview). This guide does not provide a tutorial for the container preview path; use the official docs for hands-on steps.
 
 ### Premium plan
 

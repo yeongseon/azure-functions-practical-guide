@@ -58,16 +58,19 @@ mvn azure-functions:deploy -DfunctionAppName=$APP_NAME
 
 ```bash
 az functionapp create --name $APP_NAME --resource-group $RG --storage-account $STORAGE_NAME --plan $PLAN_NAME --runtime java --runtime-version 17 --functions-version 4 --os-type linux
-az functionapp config appsettings list --name $APP_NAME --resource-group $RG --output table
+az functionapp config appsettings list --name $APP_NAME --resource-group $RG --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp log tail --name $APP_NAME --resource-group $RG
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp create`, `az functionapp config appsettings list`, `az functionapp log tail` |
-| Key flags | `--name`, `--resource-group`, `--storage-account`, `--plan`, `--runtime`, `--runtime-version`, `--functions-version`, `--os-type`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--storage-account`, `--plan`, `--runtime`, `--runtime-version`, `--functions-version`, `--os-type`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG`, `$STORAGE_NAME`, `$PLAN_NAME` |
-| Expected result | Azure CLI returns provisioning details; confirm the resource name and successful provisioning state before continuing. |
+| Expected result | Azure CLI returns provisioning details; confirm the resource name and successful provisioning state before continuing. The `appsettings list` call projects only setting names and slot-setting flags, never values, for safe shareable diagnostics. |
+
+!!! note "Inspecting an actual setting value"
+    `az functionapp config appsettings list` without `--query` returns setting values, which can include connection strings and keys. For a single known-safe value use `--query "[?name=='FUNCTIONS_WORKER_RUNTIME'].value" --output tsv`; for secrets, fetch locally instead (see [03 - Configuration](tutorial/consumption/03-configuration.md#step-5-verify-effective-settings)).
 
 
 ## See Also

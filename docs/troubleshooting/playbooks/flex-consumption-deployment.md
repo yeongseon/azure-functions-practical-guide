@@ -493,21 +493,22 @@ traces
 | order by timestamp desc
 ```
 
-CLI:
+CLI (presence-only check; this confirms a binding's connection setting exists, it never prints the connection string value):
 
 ```bash
 az functionapp config appsettings list \
     --name $APP_NAME \
     --resource-group $RG \
+    --query "[].{name:name, slotSetting:slotSetting}" \
     --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads current app settings without changing them; confirm each binding's connection setting name is present and no required key is missing. |
 
 
 ## 7. Likely Root Cause Patterns

@@ -156,7 +156,8 @@ flowchart TD
 ### Quick CLI checks
 ```bash
 az functionapp show --name <app-name> --resource-group <resource-group> --query "{kind:kind,state:state,defaultHostName:defaultHostName}" --output table
-az functionapp config appsettings list --name <app-name> --resource-group <resource-group> --output table
+az functionapp config appsettings list --name <app-name> --resource-group <resource-group> --query "[].{name:name, slotSetting:slotSetting}" --output table
+az functionapp config appsettings list --name <app-name> --resource-group <resource-group> --query "[?name=='FUNCTIONS_WORKER_RUNTIME' || name=='FUNCTIONS_EXTENSION_VERSION'].{name:name, value:value}" --output table
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "FunctionAppLogs | where TimeGenerated > ago(30m) | where Message has_any ('timeout','FunctionTimeoutException','Execution was canceled') | project TimeGenerated, Level, Message | take 20" --output table
 ```
 
@@ -165,7 +166,7 @@ az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "Fu
 | Command(s) | `az functionapp show`, `az functionapp config appsettings list`, `az monitor log-analytics query` |
 | Key flags | `--name`, `--resource-group`, `--query`, `--output`, `--workspace`, `--analytics-query` |
 | Variables | `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads resource and app-setting state without changing it; the baseline list confirms required keys are present, and the runtime/version filter confirms their non-secret values, without printing `WEBSITE_RUN_FROM_PACKAGE` or `APPINSIGHTS_INSTRUMENTATIONKEY` (which can carry a SAS URL or key material). |
 
 
 ### Example output
@@ -176,12 +177,17 @@ kind                          functionapp,linux
 state                         Running
 defaultHostName               contoso-func-timeout.azurewebsites.net
 
+Name                            SlotSetting
+-------------------------------  -------------
+FUNCTIONS_WORKER_RUNTIME        False
+FUNCTIONS_EXTENSION_VERSION     False
+WEBSITE_RUN_FROM_PACKAGE        False
+APPINSIGHTS_INSTRUMENTATIONKEY  False
+
 Name                          Value
-----------------------------  ---------------------------------------------
+----------------------------  -------
 FUNCTIONS_WORKER_RUNTIME      python
 FUNCTIONS_EXTENSION_VERSION   ~4
-WEBSITE_RUN_FROM_PACKAGE      1
-APPINSIGHTS_INSTRUMENTATIONKEY xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 
 TimeGenerated                 Level    Message
 ----------------------------  -------  --------------------------------------------------------------------

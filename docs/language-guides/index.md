@@ -61,6 +61,8 @@ flowchart TD
 | Java | [Java guide](java/index.md) | Roadmap + starter content | [Java quick start](java/index.md#quick-start-http-trigger-java) |
 | PowerShell | [PowerShell guide](powershell/index.md) | Full track (4 hosting plans) | [Tutorial plan chooser](powershell/tutorial/index.md) |
 
+These statuses describe written tutorial coverage, not Azure execution evidence. Per the [Validation Evidence Audit](../reference/validation-evidence-audit.md), Python, Node.js, .NET, and Java tutorials carry documented/reported `az_cli` records (not live-verified), while PowerShell tutorials currently have no reported `az_cli` or Bicep records (all not tested).
+
 ## Worker and programming model comparison
 
 This table aligns with Microsoft Learn references for each language runtime.
