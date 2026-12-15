@@ -154,18 +154,18 @@ az functionapp function list \
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
-  --query "[?contains(name, '.Disabled')].{name:name, value:value}" \
-  --output table
+  --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" \
+  --output tsv
 ```
 
-The `.Disabled` filter targets only `AzureWebJobs.<FunctionName>.Disabled` keys, whose value is a safe boolean. Do not broaden the filter to a bare `AzureWebJobs` prefix match: it also matches `AzureWebJobsStorage`, whose value is a connection string.
+Use `az functionapp function list` for the `IsDisabled` boolean: it already reports whether each function is disabled, with no app-setting query needed. The `appsettings list` call above is a name-only, exact-shape check for presence of the disable key, never a value: `starts_with(name, 'AzureWebJobs.')` combined with `ends_with(name, '.Disabled')` matches only the documented `AzureWebJobs.<FunctionName>.Disabled` shape, so it cannot match `AzureWebJobsStorage` (no `.Disabled` suffix) or an unrelated setting such as `Custom.Disabled.Secret` (no `AzureWebJobs.` prefix). Do not project `value` for this check; a name-only filter is sufficient to confirm the key exists.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp function list`, `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--output`, `--query` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` filter matches only `.Disabled` keys, whose value is a safe boolean, never a connection string. |
+| Expected result | Azure CLI reads the requested state without changing it. `function list` reports the `IsDisabled` boolean directly; the `appsettings list` query returns only matching setting names (never values), confirming whether an `AzureWebJobs.<FunctionName>.Disabled` key exists. |
 
 
 ### Example Output
@@ -176,9 +176,7 @@ Name             Trigger    IsDisabled
 QueueProcessor   queue      true
 health           http       false
 
-Name                                 Value
------------------------------------  ----------
-AzureWebJobs.QueueProcessor.Disabled true
+AzureWebJobs.QueueProcessor.Disabled
 ```
 
 ### How to Read This
@@ -186,7 +184,7 @@ AzureWebJobs.QueueProcessor.Disabled true
 | Signal | Interpretation | Action |
 |---|---|---|
 | `IsDisabled = true` | Function explicitly disabled | Remove disable setting and restart |
-| `AzureWebJobs.<FunctionName>.Disabled = true` | App setting disabling function | Delete the app setting |
+| `AzureWebJobs.<FunctionName>.Disabled` key present | App setting disabling function | Delete the app setting |
 | All functions enabled | Cause is not disable state | Continue to Step 3 |
 
 ## 3) Check trigger listener health
@@ -296,7 +294,7 @@ Project `name` and `slotSetting` only; without `--query` the command returns raw
 | Command(s) | `az monitor activity-log list`, `az functionapp config appsettings list` |
 | Key flags | `--resource-group`, `--offset`, `--status`, `--output`, `--name`, `--query` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
+| Expected result | Azure CLI reads the requested state without changing it. `activity-log list` returns recent operations; the `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ### How to Read This

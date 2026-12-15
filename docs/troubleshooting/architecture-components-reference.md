@@ -531,7 +531,7 @@ Project `name` and `slotSetting` only; `az functionapp config appsettings list` 
 | Command(s) | `az monitor log-analytics query`, `az functionapp config appsettings list` |
 | Key flags | `--workspace`, `--analytics-query`, `--output`, `--resource-group`, `--name`, `--query` |
 | Variables | `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ## 5) Durable Functions Orchestration Architecture (where replay and state coordination confuse diagnosis)
@@ -745,7 +745,7 @@ Project `name` and `slotSetting` only from `appsettings list`; without `--query`
 | Command(s) | `az functionapp show`, `az functionapp config appsettings list`, `az functionapp function list`, `az monitor activity-log list`, plus 2 more |
 | Key flags | `--resource-group`, `--name`, `--output`, `--query`, `--offset`, `--max-events`, `--resource`, `--metric`, `--interval`, `--aggregation`, `--workspace`, plus 1 more |
 | Variables | `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ## 8) Fast routing examples

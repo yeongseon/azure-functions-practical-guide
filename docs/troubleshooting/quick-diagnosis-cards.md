@@ -287,7 +287,7 @@ Project `name` and `slotSetting` only from `appsettings list`; without `--query`
 | Command(s) | `az functionapp config appsettings list`, `az functionapp config show` |
 | Key flags | `--resource-group`, `--name`, `--output`, `--query` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ---
@@ -343,7 +343,7 @@ The `appsettings list` projection keeps only `name` and `slotSetting`; without `
 | Command(s) | `az functionapp config appsettings list`, `az monitor log-analytics query` |
 | Key flags | `--resource-group`, `--name`, `--output`, `--query`, `--workspace`, `--analytics-query` |
 | Variables | `$RG`, `$APP_NAME`, `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ---
@@ -457,7 +457,7 @@ This `appsettings list` call projects `name` and `slotSetting` only; omitting `-
 | Command(s) | `az monitor activity-log list`, `az functionapp function list`, `az functionapp config appsettings list` |
 | Key flags | `--resource-group`, `--offset`, `--max-events`, `--output`, `--name`, `--query` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ---
