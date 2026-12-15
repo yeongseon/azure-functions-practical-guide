@@ -151,16 +151,19 @@ Update `host.json` with the maximum timeout for Consumption:
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI returns name and slot-setting pairs only; confirm the three settings below are present before continuing. |
 
+!!! note "Share names, not values"
+    `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='FUNCTIONS_WORKER_RUNTIME'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `WEBSITE_RUN_FROM_PACKAGE`).
 
 ### Step 6 - Review Consumption-specific notes
 
@@ -170,27 +173,17 @@ az functionapp config appsettings list \
 
 ## Verification
 
-The `appsettings list` command should show at least these three settings:
+The projected `appsettings list` command should show at least these three names:
 
-```json
-[
-  {
-    "name": "FUNCTIONS_WORKER_RUNTIME",
-    "slotSetting": false,
-    "value": "node"
-  },
-  {
-    "name": "FUNCTIONS_EXTENSION_VERSION",
-    "slotSetting": false,
-    "value": "~4"
-  },
-  {
-    "name": "languageWorkers__node__arguments",
-    "slotSetting": false,
-    "value": "--max-old-space-size=4096"
-  }
-]
+```text
+Name                               SlotSetting
+----------------------------------  -------------
+FUNCTIONS_WORKER_RUNTIME           False
+FUNCTIONS_EXTENSION_VERSION        False
+languageWorkers__node__arguments   False
 ```
+
+The example values configured in Step 2 (`node`, `~4`, `--max-old-space-size=4096`) are non-sensitive, so you may confirm one individually with the scoped `--query` pattern from Step 5.
 
 Verify the `linuxFxVersion` setting:
 
