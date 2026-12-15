@@ -175,24 +175,15 @@ az functionapp config appsettings list \
 
 The projected `appsettings list` command should show at least these three names:
 
-```json
-[
-  {
-    "name": "FUNCTIONS_WORKER_RUNTIME",
-    "slotSetting": false
-  },
-  {
-    "name": "FUNCTIONS_EXTENSION_VERSION",
-    "slotSetting": false
-  },
-  {
-    "name": "languageWorkers__node__arguments",
-    "slotSetting": false
-  }
-]
+```text
+Name                               SlotSetting
+----------------------------------  -------------
+FUNCTIONS_WORKER_RUNTIME           False
+FUNCTIONS_EXTENSION_VERSION        False
+languageWorkers__node__arguments   False
 ```
 
-The values shown in Step 2 (`node`, `~4`, `--max-old-space-size=4096`) are what you configured; none of these three names can hold secrets, so you may confirm one individually with the scoped `--query` pattern from Step 5 if needed.
+The example values configured in Step 2 (`node`, `~4`, `--max-old-space-size=4096`) are non-sensitive, so you may confirm one individually with the scoped `--query` pattern from Step 5.
 
 Verify the `linuxFxVersion` setting:
 
