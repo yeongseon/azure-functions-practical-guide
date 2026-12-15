@@ -57,7 +57,7 @@ az functionapp create   --name "$APP_NAME"   --resource-group "$RG"   --storage-
 
 ### Operations
 ```bash
-az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG"
+az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp log tail --name "$APP_NAME" --resource-group "$RG"
 az functionapp restart --name "$APP_NAME" --resource-group "$RG"
 ```
@@ -65,9 +65,12 @@ az functionapp restart --name "$APP_NAME" --resource-group "$RG"
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list`, `az functionapp log tail`, `az functionapp restart` |
-| Key flags | `--name`, `--resource-group` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` call projects only setting names and slot-setting flags, never values, for safe shareable diagnostics. |
+
+!!! note "Inspecting an actual setting value"
+    `az functionapp config appsettings list` without `--query` returns setting values, which can include connection strings and keys. For a single known-safe value use `--query "[?name=='FUNCTIONS_WORKER_RUNTIME'].value" --output tsv`; for secrets, fetch locally instead (see [03 - Configuration](tutorial/consumption/03-configuration.md#step-5-verify-effective-settings)).
 
 
 ## See Also
