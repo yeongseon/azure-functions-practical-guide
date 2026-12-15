@@ -468,15 +468,18 @@ Expected result: `total_requests` is greater than `0`, metric timestamps align w
 az functionapp config appsettings list \
     --resource-group "$RG" \
     --name "$APP_NAME" \
-    --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].value" \
+    --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].name" \
     --output tsv
 ```
 
 | Command/Parameter | Purpose |
 |-------------------|---------|
 | `az functionapp config appsettings list` | Lists application settings |
-| `--query` | Extracts the value of the Application Insights connection string |
-| `--output tsv` | Returns the raw string value |
+| `--query` | Confirms `APPLICATIONINSIGHTS_CONNECTION_STRING` is present by name only; the value is a connection string and must not be printed |
+| `--output tsv` | Returns the setting name only, or no output if the setting is absent |
+
+!!! note "Inspecting the actual connection string"
+    If you need the configured value, fetch it locally instead: `umask 077 && az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].value | [0]" --output tsv > "/absolute/path/outside/the/repo/appinsights.value"`, then delete the file after use and never paste the raw value into tickets or chat.
 
 ### Sampling too aggressive
 

@@ -388,11 +388,11 @@ az functionapp deployment slot list \
 **Solution:**
 
 ```bash
-# Verify the setting exists
+# Verify the setting exists (name only; the value is a connection string and must not be printed)
 az functionapp config appsettings list \
   --name $APP_NAME \
   --resource-group $RG \
-  --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING']"
+  --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].name"
 ```
 
 | CLI element | Explanation |
@@ -400,7 +400,7 @@ az functionapp config appsettings list \
 | Command(s) | `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--query` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | The setting name is returned if present, or an empty array if absent; the connection string value is never printed. |
 
 
 Check `host.json` sampling settings — if `maxTelemetryItemsPerSecond` is set very low, telemetry may appear to be missing:
