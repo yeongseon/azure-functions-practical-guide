@@ -410,7 +410,7 @@ sequenceDiagram
 5. The invocation is dispatched to the worker.
 6. Your function runs.
 7. Output bindings are committed.
-8. Completion state is reported to the trigger source (ack/checkpoint/delete).
+8. Trigger-specific completion occurs: for example, a Storage Queue message is deleted, a Service Bus message is settled, or an Event Hubs partition pointer is checkpointed in host storage.
 
 ### Deployment unit and boundaries
 The **Function App** is the primary deployment and configuration boundary. It contains:
@@ -523,7 +523,7 @@ flowchart TD
 
 ### Trigger processing patterns in architecture
 - **Synchronous path**: HTTP trigger returns response to client.
-- **Asynchronous path**: completion semantics are trigger-specific, not a single rule. Storage Queue trigger deletes the message only after the function completes without an exception (retried via the poison-queue policy). Service Bus trigger uses explicit settlement (complete/abandon/dead-letter), configurable via `autoCompleteMessages`. Event Hubs trigger advances the partition checkpoint after each execution completes — **with or without an exception** — unless a retry policy is configured, in which case the checkpoint advances only after the policy finishes; a terminal exception or a crashed instance before checkpointing does not retry that batch indefinitely and does not guarantee exactly-once delivery. See [Event Hubs trigger](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-hubs-trigger) and [reliable event processing](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reliable-event-processing).
+- **Asynchronous path**: completion semantics are trigger-specific, not a single rule. Storage Queue deletes the message after successful execution; after failure, the message becomes visible for reprocessing and is moved to `<originalqueuename>-poison` after the configured attempt limit. Service Bus automatically completes after success and abandons after failure by default; disabling `autoCompleteMessages` allows manual complete, abandon, or dead-letter settlement. Event Hubs trigger advances the partition checkpoint after each execution completes — **with or without an exception** — unless a retry policy is configured, in which case the checkpoint advances only after the policy finishes. After a retry policy is exhausted, a terminal exception can still allow checkpoint advancement. If an instance crashes before checkpointing, the pointer does not advance and a later execution reprocesses the same events. Neither behavior guarantees exactly-once delivery. See [Event Hubs trigger](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-hubs-trigger) and [reliable event processing](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reliable-event-processing).
 This distinction influences timeout, retry, and scaling behavior across the whole architecture.
 
 ### Inspect architecture with Azure CLI
