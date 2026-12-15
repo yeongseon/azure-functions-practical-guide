@@ -151,7 +151,7 @@ az functionapp config appsettings list \
 | Expected result | Azure CLI returns name and slot-setting pairs only; confirm the expected setting names are present before continuing. |
 
 !!! note "Share names, not values"
-    `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='FUNCTIONS_EXTENSION_VERSION'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`).
+    `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='languageWorkers__node__arguments'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`).
 
 ### Step 5 - Review Flex Consumption-specific notes
 
@@ -166,7 +166,6 @@ The projected `appsettings list` command should show at least these names:
 ```text
 Name                                    SlotSetting
 ---------------------------------------  -------------
-FUNCTIONS_EXTENSION_VERSION              False
 languageWorkers__node__arguments         False
 AzureWebJobsStorage                      False
 APPLICATIONINSIGHTS_CONNECTION_STRING    False
