@@ -44,7 +44,7 @@ content_sources:
         - https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options
 content_validation:
   status: verified
-  last_reviewed: 2026-10-25
+  last_reviewed: 2026-12-15
   reviewer: agent
   core_claims:
     - claim: "AzureWebJobsStorage supports a connection string or an identity-based connection, including on Flex Consumption."
@@ -59,7 +59,7 @@ content_validation:
     - claim: "Dedicated plan apps do not have the default Azure Files content-share dependency."
       source: https://learn.microsoft.com/en-us/azure/azure-functions/storage-considerations#create-an-app-without-azure-files
       verified: true
-    - claim: "Flex Consumption's worker-only customer-provided container image (OS-level dependencies) is a preview capability, distinct from the complete Function App containers on Premium and Dedicated; during preview it supports .NET isolated, Python, Node.js, and Go, and does not support Durable Functions or the Azure Service Bus extension."
+    - claim: "Flex Consumption's worker-only customer-provided container image (OS-level dependencies) is a preview capability, distinct from the complete Function App containers on Premium and Dedicated; during preview it supports Linux amd64 images only, with .NET isolated (.NET 10/11), Python (3.13-3.15), Node.js (24), and Go (1.27), and does not support Durable Functions or the Azure Service Bus extension."
       source: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies
       verified: true
 ---
@@ -229,11 +229,12 @@ Flex Consumption's default and only generally available deployment model is **co
     |---|---|---|
     | Image contains | Application, **one** supported language worker, language/application dependencies, OS packages | Functions host, worker, app, and dependencies (built from a classic Functions base image) |
     | Functions host | Supplied, operated, and patched by Azure **outside** the image | Included **inside** your image; you own host updates |
-    | Supported languages during preview | .NET isolated, Python, Node.js, Go only | Any language with a published Functions base image |
-    | Unsupported during preview | Durable Functions, Azure Service Bus extension | No such restriction |
+    | Supported languages during preview | .NET isolated (.NET 10/11), Python (3.13-3.15), Node.js (24), Go (1.27) only | Any language with a published Functions base image |
+    | Supported architecture during preview | Linux `amd64` only | Any architecture supported by the published base image |
+    | Unsupported during preview | Durable Functions, Azure Service Bus extension | Not the Flex preview contract; verify feature support for the selected plan, runtime, and extension |
     | Resource shape | `functionAppConfig.deployment.storage.type: Registry` | Standard container-image site configuration |
 
-    Do not reuse classic Functions base-image startup settings (`FUNCTIONS_WORKER_RUNTIME`, `FUNCTIONS_EXTENSION_VERSION`, platform endpoint configuration baked into the image): the platform injects worker connection details for you, and setting these breaks the worker-only container model. For the full configuration and Dockerfile guidance, see [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies) (official, preview). This guide does not provide a tutorial for the container preview path; use the official docs for hands-on steps.
+    Do not reuse classic Functions base-image startup settings (`FUNCTIONS_WORKER_RUNTIME`, `FUNCTIONS_EXTENSION_VERSION`, platform endpoint configuration baked into the image): the platform injects worker connection details for you, and setting these breaks the worker-only container model. The container image still places the function application at `/home/site/wwwroot` (configured via the app setting `AzureWebJobsScriptRoot=/home/site/wwwroot`); the preview replaces the package-based deployment mechanism, not the `wwwroot` path itself. For the full configuration and Dockerfile guidance, see [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies) (official, preview). This guide does not provide a tutorial for the container preview path; use the official docs for hands-on steps.
 
 ### Premium plan
 
