@@ -413,7 +413,7 @@ sequenceDiagram
 5. The invocation is dispatched to the worker.
 6. Your function runs.
 7. Output bindings are committed.
-8. Trigger-specific completion occurs: for example, a Storage Queue message is deleted, a Service Bus message is settled, or an Event Hubs partition pointer is checkpointed in host storage.
+8. Trigger-specific completion occurs: for example, a Storage Queue message is deleted, a Service Bus message is settled, or an Event Hubs processing pointer advances, with checkpoints persisted in host storage according to the configured checkpoint frequency.
 
 ### Deployment unit and boundaries
 The **Function App** is the primary deployment and configuration boundary. It contains:
