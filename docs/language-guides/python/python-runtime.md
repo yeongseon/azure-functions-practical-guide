@@ -358,7 +358,7 @@ az functionapp config appsettings set \
 If your function app uses large packages (ML libraries like `scikit-learn`, `tensorflow`, `pandas`), consider:
 
 1. **Remote build** — recommended when available; if dependency installation exceeds build limits, use a matching Linux prebuild as described in [build-mode guidance](#build-mode-and-version-availability)
-2. **Custom Docker image** — for OS-level dependencies or very large dependency trees, consider Linux Premium or Dedicated, which support a complete custom Function App container image. Flex Consumption doesn't support that complete-image model; it offers a worker-only container image for OS-level dependencies in preview for Python 3.13-3.15. See [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
+2. **Custom Docker image** — for OS-level dependencies or very large dependency trees, consider Linux Premium or Dedicated, which support a complete custom Function App container image. Flex Consumption doesn't support that complete-image model; it offers a worker-only Linux `amd64` container image for OS-level dependencies in preview for Python 3.13-3.15. See [deployment model comparison](../../platform/hosting.md#deployment-model-code-package-ga-vs-worker-only-container-preview) and [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
 3. **Lazy imports** — import heavy packages inside function bodies to reduce cold start
 
 ## See Also

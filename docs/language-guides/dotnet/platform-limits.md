@@ -47,13 +47,13 @@ flowchart TD
 | VNet integration | No | Yes | Yes | Yes |
 | Kudu/SCM site | Not available on Linux Consumption | Not available | Available | Available |
 | Custom containers (complete Function App image) | Not supported | Not supported (GA) | Supported | Supported |
-| Container image for OS-level dependencies (worker-only, .NET isolated) | Not supported | Preview | Not applicable | Not applicable |
+| Container image for OS-level dependencies (worker-only, .NET isolated 10/11) | Not supported | Preview | Not applicable | Not applicable |
 | Deployment slots | No | No | Yes | Yes |
 
 ## Usage Notes
 
 - Flex Consumption does not support Kudu/SCM endpoints.
-- Flex Consumption does not support a complete custom Function App container image (the Premium/Dedicated model). In preview, Flex Consumption supports a worker-only container image for OS-level dependencies for .NET isolated, Python, Node.js, and Go; it does not replace the GA complete-image model and does not extend to PowerShell or Java. See [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
+- Flex Consumption does not support a complete custom Function App container image (the Premium/Dedicated model). In preview, Flex Consumption supports a worker-only Linux `amd64` container image for OS-level dependencies for .NET isolated on .NET 10 or .NET 11, Python 3.13-3.15, Node.js 24, and Go 1.27; it does not replace the GA complete-image model and does not extend to PowerShell or Java. See [deployment model comparison](../../platform/hosting.md#deployment-model-code-package-ga-vs-worker-only-container-preview) and [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
 - Flex Consumption routes all traffic through the integrated VNet.
 - Linux Consumption does not provide Kudu/SCM endpoints.
 

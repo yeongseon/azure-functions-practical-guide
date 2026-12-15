@@ -318,7 +318,7 @@ curl --request GET "https://$APP_NAME.azurewebsites.net/api/hello/FlexTest"
 ### Step 9 - Review Flex Consumption-specific notes
 
 - Flex Consumption routes all traffic through the integrated VNet by default once configured.
-- Flex Consumption does not support a complete custom Function App container image. This package deployment uses the GA code-package model. Flex Consumption also offers a separate worker-only container image for OS-level dependencies in preview for Python 3.13-3.15; see [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
+- Flex Consumption does not support a complete custom Function App container image. This package deployment uses the GA code-package model. Flex Consumption also offers a separate worker-only Linux `amd64` container image for OS-level dependencies in preview for Python 3.13-3.15; see [deployment model comparison](../../../../platform/hosting.md#deployment-model-code-package-ga-vs-worker-only-container-preview) and [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
 - Use long-form CLI flags for maintainable runbooks.
 
 ## Verification

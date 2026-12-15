@@ -128,7 +128,7 @@ curl --request GET "http://localhost:7071/api/hello"
 ### Step 5 - Review Flex Consumption-specific notes
 
 - Flex Consumption routes all traffic through the integrated VNet by default, so you do not set `WEBSITE_VNET_ROUTE_ALL` manually.
-- Flex Consumption does not support a complete custom Function App container image; a worker-only container image for OS-level dependencies is in preview for Node.js 24. See [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
+- Flex Consumption does not support a complete custom Function App container image; a worker-only Linux `amd64` container image for OS-level dependencies is in preview for Node.js 24. See [deployment model comparison](../../../../platform/hosting.md#deployment-model-code-package-ga-vs-worker-only-container-preview) and [Use OS-level dependencies via containers with Azure Functions Flex Consumption](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-os-level-dependencies).
 - Use long-form CLI flags (`--resource-group`, not `-g`) for maintainable runbooks.
 
 ## Verification
