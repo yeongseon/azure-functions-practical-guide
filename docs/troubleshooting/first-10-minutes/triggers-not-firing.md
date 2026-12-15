@@ -149,34 +149,35 @@ The most common (and most overlooked) cause of zero invocations is a disabled fu
 az functionapp function list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{Name:name, IsDisabled:isDisabled}" \
   --output table
 
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
-  --query "[?contains(name, 'AzureWebJobs') || contains(name, 'DISABLE')]" \
-  --output table
+  --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" \
+  --output tsv
 ```
+
+Use `az functionapp function list` for the `IsDisabled` boolean: it already reports whether each function is disabled, with no app-setting query needed. The `appsettings list` call above is a name-only, exact-shape check for presence of the disable key, never a value: `starts_with(name, 'AzureWebJobs.')` combined with `ends_with(name, '.Disabled')` matches only the documented `AzureWebJobs.<FunctionName>.Disabled` shape, so it cannot match `AzureWebJobsStorage` (no `.Disabled` suffix) or an unrelated setting such as `Custom.Disabled.Secret` (no `AzureWebJobs.` prefix). Do not project `value` for this check; a name-only filter is sufficient to confirm the key exists.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp function list`, `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--output`, `--query` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads the requested state without changing it. `function list` reports the `IsDisabled` boolean directly; the `appsettings list` query returns only matching setting names (never values), confirming whether an `AzureWebJobs.<FunctionName>.Disabled` key exists. |
 
 
 ### Example Output
 
 ```text
-Name             Trigger    IsDisabled
----------------  ---------  ----------
-QueueProcessor   queue      true
-health           http       false
+Name                                IsDisabled
+----------------------------------  ----------
+func-myapp-prod/QueueProcessor      True
+func-myapp-prod/health              False
 
-Name                                 Value
------------------------------------  ----------
-AzureWebJobs.QueueProcessor.Disabled true
+AzureWebJobs.QueueProcessor.Disabled
 ```
 
 ### How to Read This
@@ -184,7 +185,7 @@ AzureWebJobs.QueueProcessor.Disabled true
 | Signal | Interpretation | Action |
 |---|---|---|
 | `IsDisabled = true` | Function explicitly disabled | Remove disable setting and restart |
-| `AzureWebJobs.<FunctionName>.Disabled = true` | App setting disabling function | Delete the app setting |
+| `AzureWebJobs.<FunctionName>.Disabled` key present | A disable override exists, but this name-only check does not show whether its value is true or false | Use function list IsDisabled to determine current state; inspect or delete the setting only if needed |
 | All functions enabled | Cause is not disable state | Continue to Step 3 |
 
 ## 3) Check trigger listener health
@@ -283,15 +284,18 @@ az monitor activity-log list \
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
+
+Project `name` and `slotSetting` only; without `--query` the command returns raw `value`, which can hold connection strings, keys, or SAS URLs.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az monitor activity-log list`, `az functionapp config appsettings list` |
-| Key flags | `--resource-group`, `--offset`, `--status`, `--output`, `--name` |
+| Key flags | `--resource-group`, `--offset`, `--status`, `--output`, `--name`, `--query` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads the requested state without changing it. `activity-log list` returns recent operations; the `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ### How to Read This
