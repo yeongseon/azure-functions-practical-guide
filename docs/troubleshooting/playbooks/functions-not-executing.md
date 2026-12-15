@@ -134,7 +134,7 @@ Use the action key below with the competing hypotheses and disproof in sections
 - Application Insights -> Logs: listener startup and host lifecycle traces present.
 ### Quick CLI checks
 ```bash
-az functionapp function list --name "$APP_NAME" --resource-group "$RG" --output table
+az functionapp function list --name "$APP_NAME" --resource-group "$RG" --query "[].{Name:name, IsDisabled:isDisabled}" --output table
 az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" --output tsv
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "traces | where timestamp > ago(30m) | where cloud_RoleName =~ '$APP_NAME' | where message has_any ('disabled','listener','Host started','unable to start') | project timestamp, severityLevel, message | order by timestamp desc" --output table
 ```
@@ -148,10 +148,10 @@ az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "tr
 
 ### Example output
 ```text
-Name             Trigger    IsDisabled
----------------  ---------  ----------
-QueueProcessor   queue      true
-health           http       false
+Name                                IsDisabled
+----------------------------------  ----------
+func-myapp-prod/QueueProcessor      True
+func-myapp-prod/health              False
 
 AzureWebJobs.QueueProcessor.Disabled
 
@@ -253,7 +253,7 @@ traces
 ### CLI Investigation Commands
 ```bash
 # Function inventory and state
-az functionapp function list --name "$APP_NAME" --resource-group "$RG" --output table
+az functionapp function list --name "$APP_NAME" --resource-group "$RG" --query "[].{Name:name, IsDisabled:isDisabled}" --output table
 # App settings: documented disabled-function key shape, names only
 az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" --output tsv
 # Listener and startup trace scan
@@ -273,10 +273,10 @@ az monitor metrics list --resource "/subscriptions/$SUBSCRIPTION_ID/resourceGrou
 
 Example command output:
 ```text
-Name             Trigger    IsDisabled
----------------  ---------  ----------
-QueueProcessor   queue      true
-health           http       false
+Name                                IsDisabled
+----------------------------------  ----------
+func-myapp-prod/QueueProcessor      True
+func-myapp-prod/health              False
 
 AzureWebJobs.QueueProcessor.Disabled
 
@@ -305,7 +305,7 @@ timestamp                    message
 - Listener starts and function executes in same interval.
 **What to verify**
 ```bash
-az functionapp function list --name "$APP_NAME" --resource-group "$RG" --output table
+az functionapp function list --name "$APP_NAME" --resource-group "$RG" --query "[].{Name:name, IsDisabled:isDisabled}" --output table
 az functionapp config appsettings list --name "$APP_NAME" --resource-group "$RG" --query "[?starts_with(name, 'AzureWebJobs.') && ends_with(name, '.Disabled')].name" --output tsv
 ```
 

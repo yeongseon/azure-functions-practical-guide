@@ -276,16 +276,18 @@ traces
 **Quick CLI Check:**
 
 ```bash
-az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --output table
+az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp config show --resource-group "$RG" --name "$APP_NAME" --output json
 ```
+
+Project `name` and `slotSetting` only from `appsettings list`; without `--query` it returns raw `value`, which can hold connection strings, keys, or SAS URLs.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list`, `az functionapp config show` |
-| Key flags | `--resource-group`, `--name`, `--output` |
+| Key flags | `--resource-group`, `--name`, `--output`, `--query` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ---
@@ -330,16 +332,18 @@ requests
 **Quick CLI Check:**
 
 ```bash
-az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --output table
+az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --query "[].{name:name, slotSetting:slotSetting}" --output table
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "AppExceptions | where TimeGenerated > ago(2h) | where AppRoleName =~ '$APP_NAME' | where OuterMessage has_any ('timeout','timed out','execution time') | project TimeGenerated, ExceptionType, OuterMessage | order by TimeGenerated desc" --output table
 ```
+
+The `appsettings list` projection keeps only `name` and `slotSetting`; without `--query` it returns raw `value`, which can hold connection strings, keys, or SAS URLs.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list`, `az monitor log-analytics query` |
-| Key flags | `--resource-group`, `--name`, `--output`, `--workspace`, `--analytics-query` |
+| Key flags | `--resource-group`, `--name`, `--output`, `--query`, `--workspace`, `--analytics-query` |
 | Variables | `$RG`, `$APP_NAME`, `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ---
@@ -443,15 +447,17 @@ traces
 ```bash
 az monitor activity-log list --resource-group "$RG" --offset 6h --max-events 20 --output table
 az functionapp function list --resource-group "$RG" --name "$APP_NAME" --output table
-az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --output table
+az functionapp config appsettings list --resource-group "$RG" --name "$APP_NAME" --query "[].{name:name, slotSetting:slotSetting}" --output table
 ```
+
+This `appsettings list` call projects `name` and `slotSetting` only; omitting `--query` returns raw `value`, which can hold connection strings, keys, or SAS URLs.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az monitor activity-log list`, `az functionapp function list`, `az functionapp config appsettings list` |
-| Key flags | `--resource-group`, `--offset`, `--max-events`, `--output`, `--name` |
+| Key flags | `--resource-group`, `--offset`, `--max-events`, `--output`, `--name`, `--query` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI reads the requested state without changing it. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ---

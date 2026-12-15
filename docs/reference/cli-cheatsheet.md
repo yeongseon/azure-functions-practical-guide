@@ -157,10 +157,12 @@ az functionapp config appsettings set \
   --resource-group $RG \
   --settings "KEY1=value1" "KEY2=value2"
 
-# List all app settings
+# List app setting names only (safe to paste into tickets or chat)
 az functionapp config appsettings list \
   --name $APP_NAME \
-  --resource-group $RG
+  --resource-group $RG \
+  --query "[].{name:name, slotSetting:slotSetting}" \
+  --output table
 
 # Delete an app setting
 az functionapp config appsettings delete \
@@ -172,9 +174,12 @@ az functionapp config appsettings delete \
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings set`, `az functionapp config appsettings list`, `az functionapp config appsettings delete` |
-| Key flags | `--name`, `--resource-group`, `--settings`, `--setting-names` |
+| Key flags | `--name`, `--resource-group`, `--settings`, `--setting-names`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI completes the removal request; verify the target no longer appears in follow-up `show` or `list` output. |
+| Expected result | Azure CLI completes the removal request; verify the target no longer appears in follow-up `show` or `list` output. The projected `list` output shows only setting names and `slotSetting`, never values. |
+
+!!! warning "Do not print setting values as shareable diagnostics"
+    `az functionapp config appsettings list` without `--query` returns every setting's raw `value`, which can include connection strings, keys, SAS URLs, or tokens. The projection above shows only `name` and `slotSetting`. If you genuinely need a value (for example a local rollback snapshot), capture it locally only, write it outside the repository with `umask 077`, never paste it into tickets or chat, and delete it after use.
 
 
 ### Configuration
