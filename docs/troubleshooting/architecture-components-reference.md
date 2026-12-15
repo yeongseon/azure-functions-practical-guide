@@ -521,15 +521,17 @@ sequenceDiagram
 ```bash
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "AppTraces | where TimeGenerated > ago(2h) | where Message has_any ('Initializing Host','Host started','Generating 0 job function','Starting JobHost') | project TimeGenerated, AppRoleInstance, Message | order by TimeGenerated desc" --output table
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "AppRequests | where TimeGenerated > ago(2h) | summarize p50=percentile(DurationMs,50), p95=percentile(DurationMs,95), maxDuration=max(DurationMs) by bin(TimeGenerated, 5m) | order by TimeGenerated desc" --output table
-az functionapp config appsettings list --resource-group "<resource-group>" --name "<app-name>" --output table
+az functionapp config appsettings list --resource-group "<resource-group>" --name "<app-name>" --query "[].{name:name, slotSetting:slotSetting}" --output table
 ```
+
+Project `name` and `slotSetting` only; `az functionapp config appsettings list` without `--query` returns raw `value`, which can hold connection strings, keys, or SAS URLs.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az monitor log-analytics query`, `az functionapp config appsettings list` |
-| Key flags | `--workspace`, `--analytics-query`, `--output`, `--resource-group`, `--name` |
+| Key flags | `--workspace`, `--analytics-query`, `--output`, `--resource-group`, `--name`, `--query` |
 | Variables | `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ## 5) Durable Functions Orchestration Architecture (where replay and state coordination confuse diagnosis)
@@ -728,7 +730,7 @@ flowchart TD
 
 ```bash
 az functionapp show --resource-group "<resource-group>" --name "<app-name>" --output json
-az functionapp config appsettings list --resource-group "<resource-group>" --name "<app-name>" --output table
+az functionapp config appsettings list --resource-group "<resource-group>" --name "<app-name>" --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp function list --resource-group "<resource-group>" --name "<app-name>" --output table
 az monitor activity-log list --resource-group "<resource-group>" --offset 24h --max-events 100 --output table
 az monitor metrics list --resource "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>" --metric "Requests,Http5xx,FunctionExecutionCount,FunctionExecutionUnits" --interval PT1M --aggregation "Total,Average,Maximum" --offset 2h --output table
@@ -736,12 +738,14 @@ az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "Ap
 az monitor log-analytics query --workspace "$WORKSPACE_ID" --analytics-query "AppDependencies | where TimeGenerated > ago(2h) | summarize failed=countif(Success == false), p95=percentile(DurationMs,95) by Target | order by failed desc" --output table
 ```
 
+Project `name` and `slotSetting` only from `appsettings list`; without `--query` it returns raw `value`, which can hold connection strings, keys, or SAS URLs.
+
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp show`, `az functionapp config appsettings list`, `az functionapp function list`, `az monitor activity-log list`, plus 2 more |
-| Key flags | `--resource-group`, `--name`, `--output`, `--offset`, `--max-events`, `--resource`, `--metric`, `--interval`, `--aggregation`, `--workspace`, plus 1 more |
+| Key flags | `--resource-group`, `--name`, `--output`, `--query`, `--offset`, `--max-events`, `--resource`, `--metric`, `--interval`, `--aggregation`, `--workspace`, plus 1 more |
 | Variables | `$WORKSPACE_ID` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ## 8) Fast routing examples

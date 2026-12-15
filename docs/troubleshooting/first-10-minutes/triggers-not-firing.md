@@ -154,16 +154,18 @@ az functionapp function list \
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
-  --query "[?contains(name, 'AzureWebJobs') || contains(name, 'DISABLE')]" \
+  --query "[?contains(name, '.Disabled')].{name:name, value:value}" \
   --output table
 ```
+
+The `.Disabled` filter targets only `AzureWebJobs.<FunctionName>.Disabled` keys, whose value is a safe boolean. Do not broaden the filter to a bare `AzureWebJobs` prefix match: it also matches `AzureWebJobsStorage`, whose value is a connection string.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp function list`, `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--output`, `--query` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` filter matches only `.Disabled` keys, whose value is a safe boolean, never a connection string. |
 
 
 ### Example Output
@@ -283,15 +285,18 @@ az monitor activity-log list \
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
+
+Project `name` and `slotSetting` only; without `--query` the command returns raw `value`, which can hold connection strings, keys, or SAS URLs.
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az monitor activity-log list`, `az functionapp config appsettings list` |
-| Key flags | `--resource-group`, `--offset`, `--status`, `--output`, `--name` |
+| Key flags | `--resource-group`, `--offset`, `--status`, `--output`, `--name`, `--query` |
 | Variables | `$RG`, `$APP_NAME` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. The `appsettings list` output shows only setting names and `slotSetting`, never values. |
 
 
 ### How to Read This

@@ -95,14 +95,16 @@ Storage__blobServiceUri=https://<storage-account>.blob.core.windows.net
 ```
 If you validate configuration with Azure CLI, keep long flags for readability:
 ```bash
-az functionapp config appsettings list --resource-group $RG --name $APP_NAME
+az functionapp config appsettings list --resource-group $RG --name $APP_NAME --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp config show --resource-group $RG --name $APP_NAME
 ```
 | Command/Parameter | Purpose |
 | --- | --- |
-| `az functionapp config appsettings list` | List the application settings on the function app. |
+| `az functionapp config appsettings list` | List the application setting names and `slotSetting` on the function app; without `--query` the command also returns raw `value`, which can hold connection strings, keys, or SAS URLs. |
 | `--resource-group` | Resource group that contains the resource. |
 | `--name` | Name of the target resource. |
+| `--query` | JMESPath projection limiting output to `name` and `slotSetting`. |
+| `--output` | Output format (`table` here). |
 | `az functionapp config show` | Show the function app's site configuration. |
 | `--resource-group` | Resource group that contains the resource. |
 | `--name` | Name of the target resource. |
@@ -433,15 +435,17 @@ Use platform auth (App Service Authentication/Authorization) for user identity s
 | Output binding write fails | Missing RBAC assignment or stale secret | Validate identity role assignment or rotated connection string |
 Suggested validation command set:
 ```bash
-az functionapp config appsettings list --resource-group $RG --name $APP_NAME
+az functionapp config appsettings list --resource-group $RG --name $APP_NAME --query "[].{name:name, slotSetting:slotSetting}" --output table
 az functionapp function show --resource-group $RG --name $APP_NAME --function-name $FUNCTION_NAME
 az monitor app-insights query --app <application-insights-name> --analytics-query "traces | take 20"
 ```
 | Command/Parameter | Purpose |
 | --- | --- |
-| `az functionapp config appsettings list` | List the application settings on the function app. |
+| `az functionapp config appsettings list` | List the application setting names and `slotSetting` on the function app; without `--query` the command also returns raw `value`, which can hold connection strings, keys, or SAS URLs. |
 | `--resource-group` | Resource group that contains the resource. |
 | `--name` | Name of the target resource. |
+| `--query` | JMESPath projection limiting output to `name` and `slotSetting`. |
+| `--output` | Output format (`table` here). |
 | `az functionapp function show` | Show details of a function. |
 | `--resource-group` | Resource group that contains the resource. |
 | `--name` | Name of the target resource. |
