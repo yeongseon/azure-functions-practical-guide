@@ -193,7 +193,7 @@ Check that references are being resolved:
 az functionapp config appsettings list \
   --name your-func \
   --resource-group your-rg \
-  --query "[?contains(value, '@Microsoft.KeyVault')].name"
+  --query "[?type(value) == 'string' && contains(value, '@Microsoft.KeyVault')].name"
 ```
 
 | CLI element | Explanation |
