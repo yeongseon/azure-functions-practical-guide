@@ -118,7 +118,7 @@ content_validation:
       source: https://learn.microsoft.com/en-us/azure/azure-functions/functions-networking-options
       verified: true
     - claim: "AzureWebJobsStorage supports a connection string or identity-based connection, and identity is recommended but not required"
-      source: https://learn.microsoft.com/en-us/azure/azure-functions/storage-considerations#storage-account-connection-setting
+      source: https://learn.microsoft.com/en-us/azure/azure-functions/manage-connections
       verified: true
     - claim: "On Flex Consumption, the Blob storage trigger only supports the Event Grid source"
       source: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan#considerations
