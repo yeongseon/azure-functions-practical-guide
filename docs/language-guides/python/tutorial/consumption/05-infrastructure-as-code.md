@@ -206,6 +206,8 @@ resource app 'Microsoft.Web/sites@2023-12-01' = {
     httpsOnly: true
   }
 }
+```
+
 !!! info "Simplified vs production template"
     The Bicep template above is a simplified standalone example for learning. The repository's production template at `infra/consumption/main.bicep` uses shared modules, identity-based host storage with RBAC role assignments, Application Insights, and a `baseName` parameter convention. For production deployments, use the full template.
 
