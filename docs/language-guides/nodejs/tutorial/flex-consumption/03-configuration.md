@@ -139,16 +139,19 @@ Update `host.json` with the timeout. Flex Consumption supports unlimited timeout
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI returns name and slot-setting pairs only; confirm the expected setting names are present before continuing. |
 
+!!! note "Share names, not values"
+    `appsettings list` returns setting values by default, which can include connection strings and keys. The `--query` above projects only `name` and `slotSetting`. To confirm one non-sensitive setting's value, filter on its exact name, e.g. `--query "[?name=='FUNCTIONS_EXTENSION_VERSION'].value" --output tsv`; never do this for names that can hold secrets (connection strings, `*_KEY`, `*_SECRET`, `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`).
 
 ### Step 5 - Review Flex Consumption-specific notes
 
@@ -158,15 +161,15 @@ az functionapp config appsettings list \
 
 ## Verification
 
-The `appsettings list` command should show at least these settings:
+The projected `appsettings list` command should show at least these names:
 
 ```text
-Name                                   Value
--------------------------------------  --------------------------------
-FUNCTIONS_EXTENSION_VERSION            ~4
-languageWorkers__node__arguments       --max-old-space-size=4096
-AzureWebJobsStorage                    DefaultEndpointsProtocol=https;...
-APPLICATIONINSIGHTS_CONNECTION_STRING  InstrumentationKey=...
+Name                                    SlotSetting
+---------------------------------------  -------------
+FUNCTIONS_EXTENSION_VERSION              False
+languageWorkers__node__arguments         False
+AzureWebJobsStorage                      False
+APPLICATIONINSIGHTS_CONNECTION_STRING    False
 ```
 
 !!! note "No `FUNCTIONS_WORKER_RUNTIME` in the list"
