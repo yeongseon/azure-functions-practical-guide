@@ -51,19 +51,25 @@ The `Modules` folder is added to `$env:PSModulePath` for autoloading.
 ## Verification
 
 ```bash
+# GreetingPrefix is a non-sensitive setting, so an explicit scoped filter is safe here;
+# never query raw values for names that can hold secrets (connection strings, *_KEY, *_SECRET,
+# *_TOKEN, AzureWebJobsStorage, WEBSITE_RUN_FROM_PACKAGE, APPLICATIONINSIGHTS_CONNECTION_STRING)
 az functionapp config appsettings list \
   --name $APP_NAME \
   --resource-group $RG \
-  --output table
+  --query "[?name=='GreetingPrefix'].value" \
+  --output tsv
 ```
+
 | Command/Parameter | Purpose |
 | --- | --- |
 | `az functionapp config appsettings list` | List the application settings on the function app. |
 | `--name` | Name of the function app. |
 | `--resource-group` | Resource group that contains the function app. |
-| `--output` | Output format (`table`). |
+| `--query` | JMESPath filter scoped to the single known non-sensitive setting (`GreetingPrefix`); returns its value only, not the full settings list. |
+| `--output` | Output format (`tsv`). |
 
-Confirm `GreetingPrefix` appears with the expected value.
+Confirm the output is `Hello`, the expected value of `GreetingPrefix`.
 
 ## Next Steps
 
