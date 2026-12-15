@@ -143,7 +143,7 @@ flowchart TD
     PRIVATE_EP -->|"Fixed capacity"| FIXED
 ```
 
-**Reading key:** These are reference-pattern comparisons, not an in-place migration procedure. “Add warm instances” identifies the Premium pattern here, not a feature exclusive to Premium: Flex also offers always-ready instances. Consumption connection strings, Premium content shares and Dedicated run-from-package are the depicted choices, not universal plan requirements ([hosting](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale), [Flex](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan), [storage](https://learn.microsoft.com/en-us/azure/azure-functions/storage-considerations)).
+**Reading key:** These are reference-pattern comparisons, not an in-place migration procedure. “Add warm instances” identifies the Premium pattern here, not a feature exclusive to Premium: Flex also offers always-ready instances. Consumption connection strings, Premium content shares and Dedicated run-from-package are the depicted choices, not universal plan requirements ([hosting](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale), [Flex](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan), [storage](https://learn.microsoft.com/en-us/azure/azure-functions/storage-considerations)). Scenario B shows this guide's code-package reference; Flex Consumption also has a separate **preview** worker-only container-image deployment path, not depicted here — see [Flex Consumption plan — deployment models](hosting.md#deployment-model-code-package-ga-vs-worker-only-container-preview).
 
 ## Portal Walkthrough
 

@@ -130,15 +130,16 @@ host.Run();
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
+  --query "[].{name:name, slotSetting:slotSetting}" \
   --output table
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--output` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI returns the setting names and slot-setting flags only; the `--query` projection excludes values so connection strings and keys never appear in shareable diagnostics output. |
 
 
 ### Step 5 - Verify runtime behavior with info endpoint
@@ -162,21 +163,21 @@ The `/api/info` endpoint reads environment variables at runtime, confirming the 
 
 ## Verification
 
-App settings output (showing key fields):
+App settings output (showing key fields, names and slot-setting flags only):
 
 ```text
-Name                                      Value                                                SlotSetting
-----------------------------------------  ---------------------------------------------------  -----------
-AzureWebJobsStorage                       DefaultEndpointsProtocol=https;AccountName=...       False
-APPLICATIONINSIGHTS_CONNECTION_STRING     InstrumentationKey=<instrumentation-key>;...          False
-QueueStorage                              DefaultEndpointsProtocol=https;AccountName=...       False
-EventHubConnection                        Endpoint=sb://placeholder.servicebus.windows.net/;...False
-APP_ENV                                   production                                           False
-AZURE_FUNCTIONS_ENVIRONMENT               Production                                           False
+Name                                    SlotSetting
+--------------------------------------  -----------
+AzureWebJobsStorage                     False
+APPLICATIONINSIGHTS_CONNECTION_STRING   False
+QueueStorage                            False
+EventHubConnection                      False
+APP_ENV                                 False
+AZURE_FUNCTIONS_ENVIRONMENT             False
 ```
 
 !!! warning "Sensitive values in app settings"
-    Connection strings and keys appear in the output. In production, use Azure Key Vault references instead of storing secrets directly in app settings.
+    `AzureWebJobsStorage`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `QueueStorage`, and `EventHubConnection` hold connection strings and keys. The projection above never prints values; to inspect one locally, run `umask 077 && az functionapp config appsettings list --name $APP_NAME --resource-group $RG --query "[?name=='<SETTING_NAME>'].value | [0]" --output tsv > "/absolute/path/outside/the/repo/setting-name.value"`, replacing `<SETTING_NAME>` with the exact setting name and `/absolute/path/outside/the/repo/setting-name.value` with an explicit full path outside this checkout (run only on your machine; delete the file after use — never paste raw values into tickets or chat). In production, prefer Azure Key Vault references over storing secrets directly in app settings.
 
 ## Next Steps
 
