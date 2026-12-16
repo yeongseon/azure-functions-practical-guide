@@ -193,7 +193,7 @@ Check that references are being resolved:
 az functionapp config appsettings list \
   --name your-func \
   --resource-group your-rg \
-  --query "[?contains(value, '@Microsoft.KeyVault')]"
+  --query "[?type(value) == 'string' && contains(value, '@Microsoft.KeyVault')].name"
 ```
 
 | CLI element | Explanation |
@@ -201,7 +201,7 @@ az functionapp config appsettings list \
 | Command(s) | `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--query` |
 | Variables | None |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI prints the names of settings whose value contains a `@Microsoft.KeyVault(...)` reference; the `--query` projection returns only the matching names, never the reference string itself (which embeds the vault and secret name). |
 
 
 !!! note

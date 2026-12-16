@@ -114,7 +114,7 @@ Application Insights is auto-created with the function app. Verify the connectio
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
-  --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].value" \
+  --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].name" \
   --output tsv
 ```
 
@@ -123,10 +123,13 @@ az functionapp config appsettings list \
 | Command(s) | `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI prints `APPLICATIONINSIGHTS_CONNECTION_STRING` when the setting is present (empty output otherwise); the `--query` projection returns only the name, never the connection-string value. |
 
 
-Expected output:
+!!! note "Connection string value"
+    This presence check never prints the connection-string value. To inspect the actual value locally, see the local-only handling guidance in [03 - Configuration](03-configuration.md#step-5-verify-effective-settings).
+
+Historical validation evidence (unchanged): the 2026-04-10 run recorded the connection-string shape below using the former value-bearing query. The presence-only command above now returns only APPLICATIONINSIGHTS_CONNECTION_STRING; no new Azure execution is claimed.
 
 ```text
 InstrumentationKey=<instrumentation-key>;IngestionEndpoint=https://koreacentral-0.in.applicationinsights.azure.com/;...

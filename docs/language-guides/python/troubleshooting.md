@@ -385,7 +385,7 @@ az functionapp deployment slot list \
 az functionapp config appsettings list \
   --name $APP_NAME \
   --resource-group $RG \
-  --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING']"
+  --query "[?name=='APPLICATIONINSIGHTS_CONNECTION_STRING'].name"
 ```
 
 | CLI element | Explanation |
@@ -393,7 +393,7 @@ az functionapp config appsettings list \
 | Command(s) | `az functionapp config appsettings list` |
 | Key flags | `--name`, `--resource-group`, `--query` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI prints `APPLICATIONINSIGHTS_CONNECTION_STRING` when the setting is present (empty output otherwise); the `--query` projection returns only the name, never the connection-string value. |
 
 
 Check `host.json` sampling settings — if `maxTelemetryItemsPerSecond` is set very low, telemetry may appear to be missing:
@@ -448,15 +448,16 @@ For traffic to private resources, ensure `WEBSITE_VNET_ROUTE_ALL` is set to `1`:
 az functionapp config appsettings list \
   --name "$APP_NAME" \
   --resource-group "$RG" \
-  --query "[?name=='WEBSITE_VNET_ROUTE_ALL']"
+  --query "[?name=='WEBSITE_VNET_ROUTE_ALL'].value" \
+  --output tsv
 ```
 
 | CLI element | Explanation |
 |---|---|
 | Command(s) | `az functionapp config appsettings list` |
-| Key flags | `--name`, `--resource-group`, `--query` |
+| Key flags | `--name`, `--resource-group`, `--query`, `--output` |
 | Variables | `$APP_NAME`, `$RG` |
-| Expected result | Azure CLI applies the configuration change; confirm the returned JSON or follow-up query shows the expected value. |
+| Expected result | Azure CLI prints `1` when the setting is enabled (empty output otherwise). `WEBSITE_VNET_ROUTE_ALL` is a non-secret flag, so a scoped single-name value read is safe here; do not use this pattern for names that can hold secrets. |
 
 
 If the setting is missing or `0`, add it:

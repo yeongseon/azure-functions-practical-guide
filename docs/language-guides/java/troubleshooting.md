@@ -34,7 +34,7 @@ flowchart TD
 
 ### Quick checks
 
-1. Verify app settings with `az functionapp config appsettings list --name $APP_NAME --resource-group $RG`.
+1. Verify app settings with `az functionapp config appsettings list --name $APP_NAME --resource-group $RG --query "[].{name:name, slotSetting:slotSetting}" --output table` (the projection returns only setting names and slot-setting flags, never values, for safe shareable diagnostics).
 2. Confirm runtime with `az functionapp config show --name $APP_NAME --resource-group $RG --query linuxFxVersion --output tsv`.
 3. Stream logs with `az functionapp log tail --name $APP_NAME --resource-group $RG`.
 4. Rebuild and redeploy using `mvn clean package` and `mvn azure-functions:deploy`.
