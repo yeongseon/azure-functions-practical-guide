@@ -413,7 +413,7 @@ sequenceDiagram
 5. The invocation is dispatched to the worker.
 6. Your function runs.
 7. Output bindings are committed.
-8. Completion state is reported to the trigger source (ack/checkpoint/delete).
+8. Trigger-specific completion occurs: for example, a Storage Queue message is deleted, a Service Bus message is settled, or an Event Hubs processing pointer advances, with checkpoints persisted in host storage according to the configured checkpoint frequency.
 
 ### Deployment unit and boundaries
 The **Function App** is the primary deployment and configuration boundary. It contains:
@@ -526,7 +526,7 @@ flowchart TD
 
 ### Trigger processing patterns in architecture
 - **Synchronous path**: HTTP trigger returns response to client.
-- **Asynchronous path**: queue/event trigger acknowledges only after successful processing.
+- **Asynchronous path**: completion semantics are trigger-specific, not a single rule. Storage Queue deletes the message after successful execution; after failure, the message becomes visible for reprocessing and is moved to `<originalqueuename>-poison` after the configured attempt limit. Service Bus automatically completes after success and abandons after failure by default. Supported C# modes can disable auto-completion and use the extension's message-action APIs for manual complete, abandon, or dead-letter settlement; isolated-worker `ServiceBusMessageActions` requires a compatible 5.x extension. Event Hubs advances its processing pointer after a completed execution — **with or without an exception**. With the default `batchCheckpointFrequency: 1`, it writes a checkpoint after each processed batch; higher values write one after the configured number of batches. With Event Hubs extension 5.x or later, a configured function-level retry policy delays checkpointing until the policy finishes. After a retry policy is exhausted, a completed execution ending in a terminal exception can still advance the processing pointer. If an instance crashes before the function execution completes, the pointer does not advance and a later execution reprocesses the same events. Persisted checkpoint writes remain governed by `batchCheckpointFrequency`, so neither behavior guarantees exactly-once delivery. See [Event Hubs trigger](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-event-hubs-trigger) and [reliable event processing](https://learn.microsoft.com/en-us/azure/azure-functions/functions-reliable-event-processing).
 This distinction influences timeout, retry, and scaling behavior across the whole architecture.
 
 ### Inspect architecture with Azure CLI
